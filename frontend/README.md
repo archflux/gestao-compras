@@ -1,0 +1,45 @@
+# Painel de Compras (front-end)
+
+Next.js 16, React 19, Ant Design e Tailwind. Para subir tudo com Docker, veja o [README da raiz](../README.md).
+
+## Desenvolvimento local
+
+Com a API no ar (`docker compose up -d` na raiz), pare o contêiner do painel para liberar a porta e rode:
+
+```bash
+docker compose stop web
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
+
+O painel abre em http://localhost:3005.
+
+## Como funciona
+
+O navegador não fala com a API. Componentes de servidor e *server actions* chamam o Laravel com o token guardado em cookie `httpOnly`. O arquivo `proxy.ts` protege as rotas, e uma resposta 401 encerra a sessão.
+
+| Pasta | Conteúdo |
+|---|---|
+| `app/` | Telas: login, Dashboard (`/`) e Compras (`/purchases`) e Nova compra (`/purchases/new`) |
+| `components/` | Casca do painel, tema, listas e filtros |
+| `lib/` | Cliente da API, sessão, formatação e filtros da URL |
+
+Os filtros ficam na URL, então uma busca pode ser salva ou compartilhada.
+
+## Verificações
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
+
+## Variáveis de ambiente
+
+| Variável | Uso |
+|---|---|
+| `API_URL` | Endereço da API, visto pelo servidor do Next |
+| `SESSION_COOKIE_SECURE` | `true` quando o painel for servido por HTTPS |

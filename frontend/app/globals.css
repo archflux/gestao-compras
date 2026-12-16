@@ -1,0 +1,886 @@
+/* ==========================================================================
+   Estilos globais
+   Tokens visuais: vermelho #e63e2e, laranja #ff5722,
+   cinza-escuro #212121, fundo #f5f5f5, fonte Montserrat.
+   Ordem de camadas :
+     1. tokens do antd (components/tema.tsx)
+     2. classes Tailwind para layout
+     3. este arquivo, só para o que é da casca do painel e das telas de login
+   Breakpoints (Tailwind): sm ≥ 640px, md ≥ 768px, lg ≥ 1024px, xl ≥ 1280px.
+   ========================================================================== */
+
+/* Os estilos do antd ficam numa camada própria: o que este arquivo define prevalece sobre eles. */
+@layer theme, base, antd, components, utilities;
+
+/* Sem o reset do Tailwind: estilos do antd injetados no navegador entram antes deste arquivo,
+   e o reset passaria a zerar espaçamentos dos componentes (células de tabela, botões). */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+*,
+::before,
+::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+:root {
+  --cor-vermelho: #e63e2e;
+  --cor-laranja: #ff5722;
+  --gradiente: linear-gradient(90deg, #e63e2e, #ff5722);
+  --cor-escuro: #212121;
+  --cor-fundo: #f5f5f5;
+  --cor-texto-suave: #5c5c5c;
+  --cor-navy: #04182c;
+  --sombra-cartao: 0 1px 2px rgb(0 0 0 / 0.04), 0 4px 14px rgb(0 0 0 / 0.05);
+  --altura-cabecalho: 64px;
+  --cor-borda: #e0e0e0;
+  --cor-borda-suave: #efefef;
+  --cor-fundo-destaque: #fafafa;
+  --cor-ok: #15803d;
+  --cor-ok-fundo: #e9f7ef;
+  --cor-aviso: #b45309;
+  --cor-aviso-fundo: #fdf4e7;
+  --cor-erro: #dc2626;
+  --cor-erro-fundo: #fdecec;
+  --cor-neutra: #5c5c5c;
+  --cor-neutra-fundo: #f0f0f0;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans), "Segoe UI", Roboto, Arial, sans-serif;
+  background: var(--cor-fundo);
+  color: var(--cor-escuro);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ------------------------------- Marca ----------------------------------- */
+.marca {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  line-height: 1;
+  min-width: 0;
+}
+
+.marca-simbolo {
+  height: 32px;
+  width: auto;
+  flex-shrink: 0;
+}
+
+.marca-texto {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.marca-flux {
+  background: var(--gradiente);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.marca-selo {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+  padding: 3px 7px;
+  border: 1px solid rgb(127 127 127 / 0.35);
+  border-radius: 999px;
+}
+
+.painel-sider .marca-selo,
+.painel-gaveta .marca-selo {
+  color: rgb(255 255 255 / 0.7);
+  border-color: rgb(255 255 255 / 0.25);
+}
+
+/* ------------------------------ Casca --------------------------------- */
+.painel-sider {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* Só a lista de itens rola; a marca e o gatilho ficam fixos. */
+.painel-sider .ant-layout-sider-children {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.painel-sider .ant-menu {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.painel-sider .ant-layout-sider-trigger {
+  position: static;
+  flex: 0 0 auto;
+}
+
+.painel-sider-marca {
+  overflow: hidden;
+}
+
+.marca-compacta {
+  justify-content: center;
+  width: 100%;
+}
+
+.painel-sider.ant-layout-sider-collapsed .painel-sider-marca {
+  padding: 0;
+  justify-content: center;
+}
+
+.painel-sider-marca {
+  height: var(--altura-cabecalho);
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  margin-bottom: 12px;
+}
+
+/* Menu lateral (248px) e gaveta (272px): a marca cabe inteira numa linha. Login não entra aqui. */
+.painel-sider .marca,
+.painel-gaveta .marca {
+  gap: 8px;
+}
+
+.painel-sider .marca-simbolo,
+.painel-gaveta .marca-simbolo {
+  height: 28px;
+}
+
+.painel-sider .marca-texto,
+.painel-gaveta .marca-texto {
+  font-size: 1.05rem;
+}
+
+.painel-sider .ant-layout-sider-trigger {
+  background: #2b2b2b;
+}
+
+.painel-gaveta .ant-drawer-header {
+  background: var(--cor-escuro);
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  padding-inline: 16px;
+}
+
+.painel-gaveta .ant-drawer-body {
+  background: var(--cor-escuro);
+  padding: 12px 0;
+}
+
+.painel-gaveta .ant-drawer-close {
+  color: #ffffff;
+}
+
+.painel-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: var(--altura-cabecalho);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--cor-borda);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.02);
+}
+
+@media (min-width: 768px) {
+  .painel-header {
+    padding: 0 24px;
+  }
+}
+
+.painel-header-esquerda,
+.painel-header-direita {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.painel-titulo-atual {
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.painel-email {
+  display: none;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (min-width: 768px) {
+  .painel-email {
+    display: inline;
+  }
+}
+
+.painel-sair-texto {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .painel-sair-texto {
+    display: inline;
+  }
+}
+
+.painel-conteudo {
+  padding: 16px;
+}
+
+@media (min-width: 768px) {
+  .painel-conteudo {
+    padding: 24px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .painel-conteudo {
+    padding: 32px 40px;
+  }
+}
+
+/* ------------------------------ Páginas -------------------------------- */
+/* Conteúdo ocupa a largura disponível. O teto (1920px) só evita linhas longas em telas ultrawide. */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+}
+
+.pagina-cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+
+.pagina-titulo.ant-typography {
+  margin: 0;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.pagina-descricao.ant-typography {
+  margin: 4px 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.pagina-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cartao.ant-card {
+  border-radius: 12px;
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao.ant-card .ant-card-head {
+  border-bottom-color: var(--cor-borda-suave);
+}
+
+/* Cartão de conteúdo longo (documentos legais, FAQ): título e corpo com a mesma margem. */
+.cartao.ant-card .ant-card-extra {
+  flex-wrap: wrap;
+}
+
+.cartao.ant-card .ant-card-head-title {
+  font-weight: 600;
+}
+
+.cartao.ant-card .ant-card-body {
+  padding: 20px;
+}
+
+@media (min-width: 768px) {
+  .cartao.ant-card .ant-card-body {
+    padding: 24px;
+  }
+}
+
+.grade-metricas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.cartao-metrica .ant-statistic-title {
+  color: var(--cor-texto-suave);
+}
+
+.cartao-metrica .ant-statistic-content {
+  font-weight: 700;
+}
+
+.grade-campos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px 16px;
+  align-items: end;
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.campo-rotulo {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+}
+
+.campo-ajuda {
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+}
+
+.campo-marcado {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+}
+
+.texto-suave {
+  color: var(--cor-texto-suave);
+}
+
+.linha-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Grupo de botões de uma linha (tabela, item de lista): mesma altura, quebra no celular. */
+.acoes-grupo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.acoes-grupo-esquerda {
+  justify-content: flex-start;
+}
+
+/* Celular (abaixo de 768px): campos ocupam a linha inteira; botões, no máximo 2 por linha.
+   Botão com rótulo longo recebe `botao-linha-inteira` e ocupa a linha toda. */
+@media (max-width: 767px) {
+  .campo > .ant-select,
+  .campo > .ant-input,
+  .campo > .ant-input-affix-wrapper,
+  .campo > .ant-input-textarea,
+  .campo > .ant-picker,
+  .lista-filtros > .ant-select,
+  .lista-filtros > .ant-input-search,
+  .lista-filtros > .ant-input-affix-wrapper,
+  .campo-com-acao > .ant-select,
+  .campo-com-acao > .ant-input {
+    width: 100%;
+  }
+
+  .lista-filtros > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .acoes-grupo > .ant-btn,
+  .pagina-acoes > .ant-btn,
+  .linha-acoes > .ant-btn,
+  .item-lista-acoes > .ant-btn,
+  .acoes-grupo > form,
+  .pagina-acoes > form {
+    flex: 1 1 calc(50% - 4px);
+    min-width: 0;
+  }
+
+  .acoes-grupo > .botao-linha-inteira,
+  .pagina-acoes > .botao-linha-inteira,
+  .linha-acoes > .botao-linha-inteira,
+  .item-lista-acoes > .botao-linha-inteira {
+    flex: 1 1 100%;
+  }
+
+  .pagina-acoes {
+    width: 100%;
+  }
+
+  /* Botão sozinho na linha ocupa a largura toda. */
+  .acoes-grupo > .ant-btn:only-child,
+  .acoes-grupo > form:only-child,
+  .pagina-acoes > .ant-btn:only-child,
+  .linha-acoes > .ant-btn:only-child {
+    flex: 1 1 100%;
+  }
+
+  .campo-com-acao > .ant-btn {
+    width: 100%;
+  }
+
+  .lista-rodape {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+
+  .lista-rodape .ant-pagination {
+    justify-content: center;
+  }
+}
+
+/* Campo + botão lado a lado (link de compra): empilha no celular. */
+.campo-com-acao {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.campo-com-acao > .ant-input {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+/* Item de lista (planos exclusivos, perguntas): separado por borda, sem caixa dentro de caixa. */
+.item-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cor-borda-suave);
+}
+
+.item-lista:first-child {
+  padding-top: 0;
+}
+
+.item-lista:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.item-lista-titulo {
+  font-weight: 600;
+}
+
+.item-lista-meta {
+  font-size: 0.8125rem;
+  color: var(--cor-texto-suave);
+}
+
+.item-lista-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.item-lista-ordem {
+  font-size: 0.75rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Bloco de rascunho e de destaque (documentos, proposta). Cores vêm dos tokens acima. */
+.caixa-destaque {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-fundo-destaque);
+}
+
+.texto-corpo-limitado {
+  margin: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-line;
+}
+
+/* Etiqueta de estado (Etiqueta em ui.tsx): pílula com ponto e fundo suave. */
+.etiqueta {
+  --etiqueta-texto: var(--cor-neutra);
+  --etiqueta-fundo: var(--cor-neutra-fundo);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-height: 24px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: normal;
+  color: var(--etiqueta-texto);
+  background: var(--etiqueta-fundo);
+}
+
+.etiqueta-ponto {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.etiqueta-ok {
+  --etiqueta-texto: var(--cor-ok);
+  --etiqueta-fundo: var(--cor-ok-fundo);
+}
+
+.etiqueta-aviso {
+  --etiqueta-texto: var(--cor-aviso);
+  --etiqueta-fundo: var(--cor-aviso-fundo);
+}
+
+.etiqueta-bloq {
+  --etiqueta-texto: var(--cor-erro);
+  --etiqueta-fundo: var(--cor-erro-fundo);
+}
+
+/* Listas (ListaResponsiva): tabela sem rolagem horizontal ou cartões no lugar dela. */
+.lista-responsiva {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.lista-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.cartao-tabela {
+  min-width: 0;
+  padding: 8px 16px 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: var(--sombra-cartao);
+}
+
+.ant-table-wrapper .ant-table {
+  font-size: 0.875rem;
+}
+
+.ant-table-wrapper .ant-table-thead > tr > th {
+  white-space: nowrap;
+}
+
+.acoes-tabela {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+
+.lista-paginacao {
+  display: flex;
+  justify-content: center;
+}
+
+.lista-cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.cartao-item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  padding: 16px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: var(--sombra-cartao);
+}
+
+.cartao-item-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cartao-item-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cartao-item-etiquetas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Lista dentro de um cartão (ex.: histórico): sem sombra própria, para não parecer caixa dentro de caixa. */
+.cartao .cartao-item {
+  box-shadow: none;
+  border: 1px solid var(--cor-borda-suave);
+}
+
+.cartao .cartao-tabela {
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Dados da proposta: rótulo pequeno em negrito e cinza; valor em texto normal e mais escuro. */
+.dados-campos dt {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--cor-texto-suave);
+}
+
+/* Painel de ação com formulário, aberto embaixo do cartão (ver PainelLista). */
+.cartao-item-painel {
+  border-top: 1px solid var(--cor-borda-suave);
+  padding-top: 12px;
+}
+
+.dados-campos dd {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--cor-escuro);
+  overflow-wrap: anywhere;
+}
+
+/* Trecho que bate com a busca (Destacar em lista-responsiva.tsx). */
+.destaque-busca {
+  font-weight: 700;
+  color: inherit;
+}
+
+.lista-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.lista-contagem {
+  font-size: 0.8125rem;
+  color: var(--cor-texto-suave);
+}
+
+.cartao-item-campos {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.cartao-item-campo {
+  display: contents;
+}
+
+.cartao-item-campos dt {
+  color: var(--cor-texto-suave);
+}
+
+.cartao-item-campos dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.marca-texto-escuro {
+  color: var(--cor-escuro);
+}
+
+/* Botões de pedido e atualização de dados no fim do formulário: largura total só no celular. */
+@media (max-width: 575px) {
+  .botao-bloco-celular {
+    width: 100%;
+  }
+}
+
+/* ----------------------------- Formulário ------------------------------ */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.grade-campos-formulario {
+  align-items: start;
+}
+
+.campo-numero.ant-input-number,
+.campo-numero.ant-input-number-affix-wrapper {
+  width: 100%;
+}
+
+.linha-produto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 12px;
+  align-items: start;
+}
+
+@media (min-width: 768px) {
+  .linha-produto {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  /* Alinha o botão de remover com os campos, abaixo do rótulo. */
+  .linha-produto > .ant-btn {
+    margin-top: 30px;
+  }
+}
+
+.linha-produto > .ant-btn {
+  margin-bottom: 24px;
+}
+
+.formulario-rodape {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* ------------------------------ Login ---------------------------------- */
+.login-fundo {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(900px 480px at 85% 0%, rgb(230 62 46 / 0.35), transparent 60%),
+    radial-gradient(700px 420px at 0% 100%, rgb(255 87 34 / 0.22), transparent 60%),
+    var(--cor-navy);
+}
+
+.login-cartao {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px 28px;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.35);
+}
+
+.login-marca {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+
+.login-cartao .marca-texto {
+  color: var(--cor-escuro);
+}
+
+.login-titulo.ant-typography,
+.login-titulo {
+  margin: 0 0 6px;
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--cor-escuro);
+}
+
+.login-subtitulo {
+  margin: 0 0 24px;
+  font-size: 0.875rem;
+  text-align: center;
+  color: var(--cor-texto-suave);
+}
+
+/* Aviso acima do formulário (senha definida, link inválido) e links de apoio embaixo. */
+.login-cartao > .ant-alert {
+  margin-bottom: 16px;
+}
+
+.login-acoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+/* Link de apoio com a mesma largura e altura (40px) do botão Entrar, para o hover ficar do mesmo tamanho. */
+.login-acoes > .ant-btn {
+  width: 100%;
+}
+
+@media (max-width: 575px) {
+  .login-cartao {
+    padding: 24px 20px;
+  }
+}
+
+/* ----------------------------- Movimento ------------------------------- */
+/* Sem !important: os seletores são os próprios componentes que animam. */
+@media (prefers-reduced-motion: reduce) {
+  .painel-sider,
+  .painel-gaveta,
+  .ant-menu-item,
+  .ant-btn,
+  .ant-drawer,
+  .ant-modal,
+  .ant-tabs-tab-btn,
+  .ant-tabs-ink-bar {
+    transition: none;
+    animation: none;
+  }
+}
+

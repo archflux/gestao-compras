@@ -1,0 +1,10 @@
+vendor
+node_modules
+.env
+.env.*
+!.env.example
+tests
+storage/logs/*
+bootstrap/cache/*.php
+**/*.md
+!README.md
