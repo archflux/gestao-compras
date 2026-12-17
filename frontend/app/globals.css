@@ -857,6 +857,15 @@ body {
   gap: 16px;
 }
 
+/* No celular, as listas com vários cartões rolam dentro do próprio cartão. A altura corta o cartão seguinte
+   pela metade, o que sinaliza que há mais; no fim da lista a rolagem continua na página. */
+@media (max-width: 767px) {
+  .lista-rolavel .lista-cartoes {
+    max-height: 55dvh;
+    overflow-y: auto;
+  }
+}
+
 /* ------------------------------ Login ---------------------------------- */
 .login-fundo {
   min-height: 100dvh;

@@ -56,15 +56,17 @@ export function PurchaseList({
   pagination?: PageInfo;
 }) {
   return (
-    <ResponsiveList
-      rows={rows}
-      carregando={carregando}
-      rowKey={(row) => row.code}
-      columns={COLUMNS}
-      emptyMessage={emptyMessage}
-      contagem={{ singular: "compra encontrada", plural: "compras encontradas" }}
-      filters={filters}
-      pagination={pagination}
-    />
+    <div className="lista-rolavel">
+      <ResponsiveList
+        rows={rows}
+        carregando={carregando}
+        rowKey={(row) => row.code}
+        columns={COLUMNS}
+        emptyMessage={emptyMessage}
+        contagem={{ singular: "compra encontrada", plural: "compras encontradas" }}
+        filters={filters}
+        pagination={pagination}
+      />
+    </div>
   );
 }

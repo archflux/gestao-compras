@@ -50,15 +50,17 @@ export function CustomerTotalsTable({
   pagination?: PageInfo;
 }) {
   return (
-    <ResponsiveList
-      rows={rows}
-      carregando={carregando}
-      pagination={pagination}
-      rowKey={(row) => row.key}
-      columns={CUSTOMER_COLUMNS}
-      emptyMessage="Nenhuma compra no período."
-      contagem={{ singular: "cliente encontrado", plural: "clientes encontrados" }}
-    />
+    <div className="lista-rolavel">
+      <ResponsiveList
+        rows={rows}
+        carregando={carregando}
+        pagination={pagination}
+        rowKey={(row) => row.key}
+        columns={CUSTOMER_COLUMNS}
+        emptyMessage="Nenhuma compra no período."
+        contagem={{ singular: "cliente encontrado", plural: "clientes encontrados" }}
+      />
+    </div>
   );
 }
 
@@ -72,14 +74,16 @@ export function ProductTotalsTable({
   pagination?: PageInfo;
 }) {
   return (
-    <ResponsiveList
-      rows={rows}
-      carregando={carregando}
-      pagination={pagination}
-      rowKey={(row) => row.key}
-      columns={PRODUCT_COLUMNS}
-      emptyMessage="Nenhuma compra no período."
-      contagem={{ singular: "produto encontrado", plural: "produtos encontrados" }}
-    />
+    <div className="lista-rolavel">
+      <ResponsiveList
+        rows={rows}
+        carregando={carregando}
+        pagination={pagination}
+        rowKey={(row) => row.key}
+        columns={PRODUCT_COLUMNS}
+        emptyMessage="Nenhuma compra no período."
+        contagem={{ singular: "produto encontrado", plural: "produtos encontrados" }}
+      />
+    </div>
   );
 }
