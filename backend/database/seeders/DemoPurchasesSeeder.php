@@ -53,7 +53,8 @@ final class DemoPurchasesSeeder extends Seeder
                         'notes' => 'Produto enviado por SEDEX',
                     ];
                 } else {
-                    $estado['customer'] = fake()->randomElement($clientes);
+                    // Em rodízio, para todos os clientes terem compras.
+                    $estado['customer'] = $clientes[$numero % count($clientes)];
                 }
 
                 $atributos = PurchaseFactory::new()->state($estado)->raw();
