@@ -784,6 +784,9 @@ body {
 .destaque-busca {
   font-weight: 700;
   color: inherit;
+  background: #ffe9a8;
+  border-radius: 3px;
+  padding: 0 2px;
 }
 
 .lista-rodape {

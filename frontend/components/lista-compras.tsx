@@ -6,7 +6,13 @@ import { PurchaseFilters } from "@/components/purchase-filters";
 import { PurchaseList, type PurchaseRow } from "@/components/purchase-list";
 import { Notice, Panel } from "@/components/ui";
 import type { Paginated, Purchase } from "@/lib/api/types";
-import { ignoredFiltersMessage, temFiltro, type FilterKey, type PurchaseFilters as Filtros } from "@/lib/filters";
+import {
+  ignoredFiltersMessage,
+  temFiltro,
+  toApiQuery,
+  type FilterKey,
+  type PurchaseFilters as Filtros,
+} from "@/lib/filters";
 import { retirarFiltroInicial } from "@/lib/filtro-inicial";
 import { formatBRL, formatCpf, formatDateTime } from "@/lib/format";
 import { useConsulta } from "@/lib/use-consulta";
@@ -24,6 +30,8 @@ function toRow(purchase: Purchase): PurchaseRow {
     notes: purchase.notes || "—",
   };
 }
+
+const BUSCA_ADIADA_MS = 400;
 
 /** Listagem de compras: filtros e paginação buscam de forma assíncrona; a URL fica em /purchases. */
 export function ListaCompras() {
@@ -50,6 +58,14 @@ export function ListaCompras() {
     setRascunho(inicial);
     buscar(inicial, 1);
   }, [buscar]);
+
+  // Busca automática: 400 ms após a última alteração, só se os filtros efetivos mudaram.
+  // Filtrar e Limpar trocam `aplicados` e o cleanup cancela o timer pendente; desmontar também.
+  useEffect(() => {
+    if (toApiQuery(rascunho) === toApiQuery(aplicados)) return;
+    const timer = setTimeout(() => buscar(rascunho, 1), BUSCA_ADIADA_MS);
+    return () => clearTimeout(timer);
+  }, [rascunho, aplicados, buscar]);
 
   function alterar(chave: FilterKey, valor: string) {
     setRascunho((atual) => ({ ...atual, [chave]: valor }));
@@ -92,6 +108,7 @@ export function ListaCompras() {
               onLimpar={limpar}
             />
           }
+          destaque={aplicados}
           pagination={paginacao}
         />
       </Panel>

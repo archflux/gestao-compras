@@ -7,12 +7,27 @@
 // `rows` null = ainda sem dados (esqueleto se estiver carregando). Com `carregando`, o conteúdo fica esmaecido.
 // A contagem (ex.: "1–10 de 24 compras encontradas") fica acima dos resultados; a paginação, embaixo.
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Empty, Pagination, Skeleton, Spin, Table, type TableColumnsType } from "antd";
+import { dividirDestaque, dividirDestaqueCpf } from "@/lib/destaque";
 import { formatInteger } from "@/lib/format";
 
 export const TABLE_MIN_WIDTH = 960;
 export const ALL_COLUMNS_MIN_WIDTH = 1200;
+
+/** Texto com o trecho da busca marcado. `cpf` compara só os dígitos e marca no texto formatado. */
+export function Destacar({ texto, termo, cpf = false }: { texto: string; termo?: string | null; cpf?: boolean }) {
+  const trechos = cpf ? dividirDestaqueCpf(texto, termo) : dividirDestaque(texto, termo);
+  return (
+    <>
+      {trechos.map((trecho, indice) => (
+        <Fragment key={indice}>
+          {trecho.destacado ? <mark className="destaque-busca">{trecho.texto}</mark> : trecho.texto}
+        </Fragment>
+      ))}
+    </>
+  );
+}
 
 export type ListColumn<T> = {
   key: string;
