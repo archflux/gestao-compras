@@ -3,11 +3,13 @@
 // Lista de registros que vira tabela ou cartões conforme o espaço disponível do conteúdo (não da janela):
 // - abaixo de TABLE_MIN_WIDTH (e sempre no celular) mostra cartões, sem rolagem horizontal;
 // - a partir dela mostra tabela; colunas `secondary` só aparecem a partir de ALL_COLUMNS_MIN_WIDTH.
-// Paginação do servidor: trocar de página navega para a mesma URL com `page` alterado.
+// Paginação do servidor: a página é pedida pelo componente pai (onChange), sem trocar a URL.
+// `rows` null = ainda sem dados (esqueleto se estiver carregando). Com `carregando`, o conteúdo fica esmaecido.
+// A contagem (ex.: "1–10 de 24 compras encontradas") fica acima dos resultados; a paginação, embaixo.
 
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { Empty, Pagination, Table, type TableColumnsType } from "antd";
+import { Empty, Pagination, Skeleton, Spin, Table, type TableColumnsType } from "antd";
+import { formatInteger } from "@/lib/format";
 
 export const TABLE_MIN_WIDTH = 960;
 export const ALL_COLUMNS_MIN_WIDTH = 1200;
@@ -27,18 +29,11 @@ export type PageInfo = {
   page: number;
   total: number;
   pageSize: number;
-  /** Endereço atual sem `page`, com os filtros (ex.: "/purchases?customer_name=Maria"). */
-  baseHref: string;
-  /** Nome do parâmetro de página, quando há mais de uma lista na tela. */
-  param?: string;
+  /** Recebe a página escolhida na paginação. */
+  onChange: (page: number) => void;
 };
 
-function pageHref(baseHref: string, page: number, param = "page"): string {
-  const [path, query = ""] = baseHref.split("?");
-  const params = new URLSearchParams(query);
-  params.set(param, String(page));
-  return `${path}?${params.toString()}`;
-}
+export type Contagem = { singular: string; plural: string };
 
 function useContentWidth() {
   const ref = useRef<HTMLDivElement>(null);
@@ -63,21 +58,22 @@ export function ResponsiveList<T>({
   rowKey,
   columns,
   emptyMessage,
-  itemName,
+  contagem,
+  carregando = false,
   filters,
   pagination,
 }: {
-  rows: T[];
+  rows: T[] | null;
   rowKey: (row: T) => string;
   columns: ListColumn<T>[];
   emptyMessage: string;
-  /** Substantivo no plural para o rodapé, ex.: "compras". */
-  itemName: string;
+  /** Rótulo da contagem no topo, no singular e no plural. */
+  contagem: Contagem;
+  carregando?: boolean;
   filters?: ReactNode;
   /** Sem paginação, a lista mostra todas as linhas recebidas. */
   pagination?: PageInfo;
 }) {
-  const router = useRouter();
   const { ref, width } = useContentWidth();
 
   const asTable = width !== null && width >= TABLE_MIN_WIDTH;
@@ -95,57 +91,78 @@ export function ResponsiveList<T>({
   const titleColumn = columns.find((column) => column.role === "title");
   const fields = columns.filter((column) => column.role !== "title");
 
-  const first = pagination ? (pagination.page - 1) * pagination.pageSize + 1 : 1;
-  const counter = pagination
-    ? `${first}–${first + rows.length - 1} de ${pagination.total} ${itemName}`
-    : `${rows.length} ${itemName}`;
+  let corpo: ReactNode = null;
+  if (rows === null) {
+    corpo = carregando ? (
+      <div className="cartao-tabela">
+        <Skeleton active title={false} paragraph={{ rows: 4 }} />
+      </div>
+    ) : null;
+  } else if (rows.length === 0) {
+    corpo = (
+      <div className="cartao-tabela">
+        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyMessage} />
+      </div>
+    );
+  } else if (asTable) {
+    corpo = (
+      <div className="cartao-tabela">
+        <Table<T> rowKey={rowKey} columns={tableColumns} dataSource={rows} pagination={false} />
+      </div>
+    );
+  } else {
+    corpo = (
+      <div key={pagination?.page} className="lista-cartoes">
+        {rows.map((row) => (
+          <article key={rowKey(row)} className="cartao-item">
+            {titleColumn && (
+              <div className="cartao-item-topo">
+                <div className="cartao-item-titulo">{titleColumn.render(row)}</div>
+              </div>
+            )}
+            <dl className="cartao-item-campos">
+              {fields.map((column) => (
+                <div key={column.key} className="cartao-item-campo">
+                  <dt>{column.title}</dt>
+                  <dd>{column.render(row)}</dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+      </div>
+    );
+  }
+
+  let contagemTexto: string | null = null;
+  if (rows !== null) {
+    const total = pagination ? pagination.total : rows.length;
+    const palavra = total === 1 ? contagem.singular : contagem.plural;
+    if (pagination && rows.length > 0) {
+      const primeiro = (pagination.page - 1) * pagination.pageSize + 1;
+      contagemTexto = `${primeiro}–${primeiro + rows.length - 1} de ${formatInteger(total)} ${palavra}`;
+    } else {
+      contagemTexto = `${formatInteger(total)} ${palavra}`;
+    }
+  }
 
   return (
     <div ref={ref} className="lista-responsiva">
       {filters}
 
-      {rows.length === 0 ? (
-        <div className="cartao-tabela">
-          <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={emptyMessage} />
-        </div>
-      ) : asTable ? (
-        <div className="cartao-tabela">
-          <Table<T> rowKey={rowKey} columns={tableColumns} dataSource={rows} pagination={false} />
-        </div>
-      ) : (
-        <div className="lista-cartoes">
-          {rows.map((row) => (
-            <article key={rowKey(row)} className="cartao-item">
-              {titleColumn && (
-                <div className="cartao-item-topo">
-                  <div className="cartao-item-titulo">{titleColumn.render(row)}</div>
-                </div>
-              )}
-              <dl className="cartao-item-campos">
-                {fields.map((column) => (
-                  <div key={column.key} className="cartao-item-campo">
-                    <dt>{column.title}</dt>
-                    <dd>{column.render(row)}</dd>
-                  </div>
-                ))}
-              </dl>
-            </article>
-          ))}
-        </div>
-      )}
+      {contagemTexto && <span className="lista-contagem">{contagemTexto}</span>}
 
-      {rows.length > 0 && (
-        <div className="lista-rodape">
-          <span className="lista-contagem">{counter}</span>
-          {pagination && pagination.total > pagination.pageSize && (
-            <Pagination
-              current={pagination.page}
-              pageSize={pagination.pageSize}
-              total={pagination.total}
-              showSizeChanger={false}
-              onChange={(page) => router.push(pageHref(pagination.baseHref, page, pagination.param), { scroll: false })}
-            />
-          )}
+      <Spin spinning={carregando}>{corpo}</Spin>
+
+      {rows && rows.length > 0 && pagination && pagination.total > pagination.pageSize && (
+        <div className="lista-paginacao">
+          <Pagination
+            current={pagination.page}
+            pageSize={pagination.pageSize}
+            total={pagination.total}
+            showSizeChanger={false}
+            onChange={(page) => pagination.onChange(page)}
+          />
         </div>
       )}
     </div>

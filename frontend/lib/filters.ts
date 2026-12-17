@@ -1,5 +1,6 @@
-// Filtros das telas Compras e Dashboard. Os nomes são os mesmos parâmetros da API, para a URL e a API conviverem sem tradução.
-// A URL guarda o que a pessoa digitou; a query da API passa por normalização (vírgula decimal, datas válidas).
+// Filtros das telas Compras e Dashboard. Os nomes são os mesmos parâmetros da API.
+// O que a pessoa digita fica no componente; a busca vai para server action, que monta a query da API
+// com normalização (vírgula decimal, datas válidas).
 
 export const PURCHASE_FILTER_KEYS = [
   "reference_code",
@@ -15,7 +16,9 @@ export const PURCHASE_FILTER_KEYS = [
 export type FilterKey = (typeof PURCHASE_FILTER_KEYS)[number];
 export type PurchaseFilters = Partial<Record<FilterKey, string>>;
 export type PeriodFilters = Pick<PurchaseFilters, "date_from" | "date_to">;
-export type SearchParams = Record<string, string | string[] | undefined>;
+
+/** Campos visíveis no celular; os demais ficam no painel "Mais filtros". */
+export const FILTROS_PRINCIPAIS: readonly FilterKey[] = ["reference_code", "customer_name"];
 
 const AMOUNT_KEYS: readonly FilterKey[] = ["amount_min", "amount_max"];
 const DATE_KEYS: readonly FilterKey[] = ["date_from", "date_to"];
@@ -34,32 +37,6 @@ const LABELS: Record<FilterKey, string> = {
 const DECIMAL = /^\d+(\.\d+)?$/;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
-function firstValue(value: string | string[] | undefined): string | undefined {
-  const text = (Array.isArray(value) ? value[0] : value)?.trim();
-  return text ? text : undefined;
-}
-
-/** Só os parâmetros conhecidos e preenchidos. Parâmetro repetido vale o primeiro. */
-export function readPurchaseFilters(params: SearchParams): PurchaseFilters {
-  const filters: PurchaseFilters = {};
-  for (const key of PURCHASE_FILTER_KEYS) {
-    const value = firstValue(params[key]);
-    if (value !== undefined) filters[key] = value;
-  }
-  return filters;
-}
-
-export function readPeriod(params: SearchParams): PeriodFilters {
-  const filters = readPurchaseFilters(params);
-  return { date_from: filters.date_from, date_to: filters.date_to };
-}
-
-/** Página a partir de 1. Qualquer valor que não seja inteiro positivo vale 1. */
-export function readPage(params: SearchParams, key = "page"): number {
-  const page = Number(firstValue(params[key]));
-  return Number.isSafeInteger(page) && page >= 1 ? page : 1;
-}
-
 /** Aceita vírgula ou ponto como separador decimal. Devolve o número no formato da API, ou null se inválido. */
 export function parseDecimal(text: string): string | null {
   const normalized = text.trim().replace(",", ".");
@@ -77,6 +54,21 @@ export function isIsoDate(text: string): boolean {
   return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 }
 
+/** Página a partir de 1. Qualquer valor que não seja inteiro positivo vale 1. */
+export function paginaValida(pagina: number): number {
+  return Number.isSafeInteger(pagina) && pagina >= 1 ? pagina : 1;
+}
+
+/** Há algum filtro com texto preenchido? */
+export function temFiltro(filters: PurchaseFilters): boolean {
+  return PURCHASE_FILTER_KEYS.some((key) => filters[key]?.trim());
+}
+
+/** Quantos filtros fora dos principais têm texto (rótulo do botão "Mais filtros"). */
+export function contarFiltrosAdicionais(filters: PurchaseFilters): number {
+  return PURCHASE_FILTER_KEYS.filter((key) => !FILTROS_PRINCIPAIS.includes(key) && filters[key]?.trim()).length;
+}
+
 function normalizeForApi(key: FilterKey, value: string): string | null {
   if (AMOUNT_KEYS.includes(key)) return parseDecimal(value);
   if (DATE_KEYS.includes(key)) return isIsoDate(value) ? value : null;
@@ -91,26 +83,14 @@ export function invalidFilterKeys(filters: PurchaseFilters): FilterKey[] {
   });
 }
 
-/** Aviso para a tela quando algum filtro digitado na URL é ignorado. */
+/** Aviso para a tela quando algum filtro aplicado é ignorado por valor inválido. */
 export function ignoredFiltersMessage(filters: PurchaseFilters): string | null {
   const invalid = invalidFilterKeys(filters);
   if (invalid.length === 0) return null;
   return `Filtros ignorados por valor inválido: ${invalid.map((key) => LABELS[key]).join(", ")}.`;
 }
 
-/** Query da URL da tela, com o que foi digitado. Vazio vira "". Página só entra se informada. */
-export function toUrlQuery(filters: PurchaseFilters, page?: number): string {
-  const query = new URLSearchParams();
-  for (const key of PURCHASE_FILTER_KEYS) {
-    const value = filters[key]?.trim();
-    if (value) query.set(key, value);
-  }
-  if (page !== undefined) query.set("page", String(page));
-  const text = query.toString();
-  return text ? `?${text}` : "";
-}
-
-/** Query enviada à API: só filtros válidos, valores normalizados. Sempre leva a página. */
+/** Query enviada à API: só filtros válidos, valores normalizados. Página só entra se informada. */
 export function toApiQuery(filters: PurchaseFilters, page?: number): string {
   const query = new URLSearchParams();
   for (const key of PURCHASE_FILTER_KEYS) {

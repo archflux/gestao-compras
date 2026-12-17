@@ -94,14 +94,27 @@ export async function enviarCompra(page: Page, dados: DadosCompra): Promise<void
 
 export type FiltroCompras = { rotulo: string; parametro: string; valor: string };
 
-/** Abre a listagem e aplica os filtros pelo formulário. Repete se a página ainda não tiver hidratado. */
+/** Espera a resposta da busca de compras (server action) cujo corpo contém o texto dado. */
+export function aguardarBusca(page: Page, texto: string) {
+  return page.waitForResponse(
+    (resposta) =>
+      resposta.request().headers()["next-action"] !== undefined &&
+      (resposta.request().postData() ?? "").includes(texto),
+  );
+}
+
+/**
+ * Abre a listagem e aplica os filtros pelo formulário. A busca é assíncrona e a URL não muda:
+ * espera a resposta da busca antes de seguir. Repete se a página ainda não tiver hidratado.
+ */
 export async function filtrarCompras(page: Page, filtros: FiltroCompras[]): Promise<void> {
+  await page.goto("/purchases");
   await expect(async () => {
-    await page.goto("/purchases");
     for (const { rotulo, valor } of filtros) {
       await page.getByLabel(rotulo, { exact: true }).fill(valor);
     }
+    const busca = aguardarBusca(page, filtros[0].valor);
     await page.getByRole("button", { name: "Filtrar" }).click();
-    await expect(page).toHaveURL((url) => filtros.every((f) => url.searchParams.get(f.parametro) === f.valor));
+    await busca;
   }).toPass();
 }

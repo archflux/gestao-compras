@@ -25,8 +25,9 @@ test("a compra criada é encontrada pelos filtros código, nome, e-mail, CPF, da
   for (const [filtro, filtros] of Object.entries(casos)) {
     await filtrarCompras(page, filtros);
 
+    await expect(page).toHaveURL(/\/purchases$/);
     await expect(page.getByText(dados.codigo, { exact: true }), `filtro por ${filtro}`).toBeVisible();
-    await expect(page.getByText("1–1 de 1 compras", { exact: true }), `filtro por ${filtro}`).toBeVisible();
+    await expect(page.getByText("1–1 de 1 compra encontrada", { exact: true }), `filtro por ${filtro}`).toBeVisible();
   }
 });
 
@@ -34,4 +35,19 @@ test("filtro sem resultado mostra estado vazio", async ({ page }) => {
   await filtrarCompras(page, [{ rotulo: "Código", parametro: "reference_code", valor: "E2E-INEXISTENTE-000000" }]);
 
   await expect(page.getByText("Nenhuma compra encontrada com esses filtros.")).toBeVisible();
+  await expect(page.getByText("0 compras encontradas", { exact: true })).toBeVisible();
+});
+
+test("Ver na listagem abre a compra filtrada pelo código, sem parâmetro na URL", async ({ page }) => {
+  const dados = novaCompra("VER");
+  await page.goto("/purchases/new");
+  await enviarCompra(page, dados);
+  await expect(aviso(page, `Compra ${dados.codigo} registrada.`)).toBeVisible();
+
+  await page.getByRole("button", { name: "Ver na listagem" }).click();
+
+  await expect(page).toHaveURL(/\/purchases$/);
+  await expect(page.getByLabel("Código", { exact: true })).toHaveValue(dados.codigo);
+  await expect(page.getByText(dados.codigo, { exact: true })).toBeVisible();
+  await expect(page.getByText("1–1 de 1 compra encontrada", { exact: true })).toBeVisible();
 });

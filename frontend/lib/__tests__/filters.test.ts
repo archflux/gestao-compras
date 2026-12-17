@@ -1,55 +1,38 @@
 import { describe, expect, it } from "vitest";
 import {
+  contarFiltrosAdicionais,
   ignoredFiltersMessage,
   invalidFilterKeys,
   isIsoDate,
+  paginaValida,
   parseDecimal,
-  readPage,
-  readPeriod,
-  readPurchaseFilters,
+  temFiltro,
   toApiQuery,
-  toUrlQuery,
 } from "../filters";
 
-describe("readPurchaseFilters", () => {
-  it("lê só os parâmetros conhecidos e preenchidos", () => {
-    const filters = readPurchaseFilters({
-      reference_code: "ABC-1",
-      customer_name: "  ",
-      unknown: "x",
-      page: "2",
-      amount_min: "10",
-      customer_email: undefined,
-    });
-    expect(filters).toEqual({ reference_code: "ABC-1", amount_min: "10" });
-  });
-
-  it("usa o primeiro valor quando o parâmetro se repete", () => {
-    expect(readPurchaseFilters({ customer_name: ["Maria", "João"] })).toEqual({ customer_name: "Maria" });
+describe("paginaValida", () => {
+  it("aceita inteiro positivo e vale 1 para o resto", () => {
+    expect(paginaValida(3)).toBe(3);
+    expect(paginaValida(0)).toBe(1);
+    expect(paginaValida(-3)).toBe(1);
+    expect(paginaValida(2.5)).toBe(1);
+    expect(paginaValida(Number.NaN)).toBe(1);
   });
 });
 
-describe("readPeriod", () => {
-  it("devolve só as datas", () => {
-    expect(readPeriod({ date_from: "2026-12-01", amount_min: "5" })).toEqual({
-      date_from: "2026-12-01",
-      date_to: undefined,
-    });
+describe("temFiltro", () => {
+  it("ignora campos vazios ou só com espaços", () => {
+    expect(temFiltro({})).toBe(false);
+    expect(temFiltro({ customer_name: "  ", reference_code: "" })).toBe(false);
+    expect(temFiltro({ customer_name: "Ana" })).toBe(true);
   });
 });
 
-describe("readPage", () => {
-  it("vale 1 quando ausente ou inválida", () => {
-    expect(readPage({})).toBe(1);
-    expect(readPage({ page: "0" })).toBe(1);
-    expect(readPage({ page: "abc" })).toBe(1);
-    expect(readPage({ page: "2.5" })).toBe(1);
-    expect(readPage({ page: "-3" })).toBe(1);
-  });
-
-  it("lê a página informada", () => {
-    expect(readPage({ page: "3" })).toBe(3);
-    expect(readPage({ page: ["4", "9"] })).toBe(4);
+describe("contarFiltrosAdicionais", () => {
+  it("conta só os filtros fora de código e nome do cliente", () => {
+    expect(contarFiltrosAdicionais({ reference_code: "A", customer_name: "Ana" })).toBe(0);
+    expect(contarFiltrosAdicionais({ reference_code: "A", customer_cpf: "529.982.247-25", amount_min: "10" })).toBe(2);
+    expect(contarFiltrosAdicionais({ amount_max: " " })).toBe(0);
   });
 });
 
@@ -110,17 +93,6 @@ describe("toApiQuery", () => {
 
   it("codifica o texto do usuário", () => {
     expect(toApiQuery({ customer_name: "Ana & Cia" })).toBe("?customer_name=Ana+%26+Cia");
-  });
-});
-
-describe("toUrlQuery", () => {
-  it("mantém o valor digitado, sem normalizar", () => {
-    expect(toUrlQuery({ amount_min: "150,50" })).toBe("?amount_min=150%2C50");
-  });
-
-  it("inclui a página só quando informada", () => {
-    expect(toUrlQuery({ reference_code: "A" }, 3)).toBe("?reference_code=A&page=3");
-    expect(toUrlQuery({})).toBe("");
   });
 });
 

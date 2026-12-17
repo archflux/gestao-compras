@@ -24,9 +24,9 @@ O navegador não fala com a API. Componentes de servidor e *server actions* cham
 |---|---|
 | `app/` | Telas: login, Dashboard (`/`) e Compras (`/purchases`) e Nova compra (`/purchases/new`) |
 | `components/` | Casca do painel, tema, listas e filtros |
-| `lib/` | Cliente da API, sessão, formatação e filtros da URL |
+| `lib/` | Cliente da API, sessão, formatação e filtros |
 
-Os filtros ficam na URL, então uma busca pode ser salva ou compartilhada.
+Filtros, paginação e período buscam de forma assíncrona (server actions). A URL fica em `/` e `/purchases`, sem parâmetros: um filtro não pode ser salvo nem compartilhado por link. A única exceção é a Nova compra, que abre a listagem já filtrada pelo código do lançamento, levado pelo `sessionStorage`.
 
 ## Verificações
 

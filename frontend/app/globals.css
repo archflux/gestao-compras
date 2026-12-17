@@ -349,6 +349,13 @@ body {
   font-weight: 700;
 }
 
+/* Campos da gaveta "Mais filtros": uma coluna, cada campo na linha inteira. */
+.campos-coluna {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
 .grade-campos {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));

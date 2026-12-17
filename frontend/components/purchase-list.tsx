@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { ResponsiveList, type ListColumn, type PageInfo } from "@/components/responsive-list";
 
-/* Dados chegam já formatados do servidor (datas, valores, CPF). Componentes client não recebem funções de página. */
+/* Dados chegam já formatados (datas, valores, CPF). Componentes client não recebem funções de página. */
 
 export type PurchaseRow = {
   code: string;
@@ -37,30 +37,32 @@ const COLUMNS: ListColumn<PurchaseRow>[] = [
   {
     key: "products",
     title: "Produtos",
-    render: (row) =>
-      row.products.map((line, index) => <div key={index}>{line}</div>),
+    render: (row) => row.products.map((line, index) => <div key={index}>{line}</div>),
   },
   { key: "notes", title: "Observações", render: (row) => row.notes },
 ];
 
 export function PurchaseList({
   rows,
+  carregando,
   emptyMessage,
   filters,
   pagination,
 }: {
-  rows: PurchaseRow[];
+  rows: PurchaseRow[] | null;
+  carregando: boolean;
   emptyMessage: string;
   filters: ReactNode;
-  pagination: PageInfo;
+  pagination?: PageInfo;
 }) {
   return (
     <ResponsiveList
       rows={rows}
+      carregando={carregando}
       rowKey={(row) => row.code}
       columns={COLUMNS}
       emptyMessage={emptyMessage}
-      itemName="compras"
+      contagem={{ singular: "compra encontrada", plural: "compras encontradas" }}
       filters={filters}
       pagination={pagination}
     />

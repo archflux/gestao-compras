@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { getToken } from "../session";
+import type { Resultado } from "../resultado";
 
 const API_URL = process.env.API_URL ?? "http://localhost:8088/api/v1";
 
@@ -37,4 +38,14 @@ export async function apiFetch<T>(path: string, { anonymous = false, headers, ..
   }
 
   return (response.status === 204 ? undefined : await response.json()) as T;
+}
+
+/** Para server actions de consulta: erro da API vira valor. O resto (inclusive o redirect de sessão) segue adiante. */
+export async function consultarApi<T>(busca: () => Promise<T>): Promise<Resultado<T>> {
+  try {
+    return { ok: true, dados: await busca() };
+  } catch (caught) {
+    if (!(caught instanceof ApiError)) throw caught;
+    return { ok: false, erro: caught.message };
+  }
 }

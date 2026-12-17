@@ -2,9 +2,11 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Alert, Button, Card, Form, Input, InputNumber, Statistic } from "antd";
 import { DeleteOutlined, PlusOutlined } from "@ant-design/icons";
 import type { CreateResult } from "@/app/purchases/new/actions";
+import { guardarFiltroInicial } from "@/lib/filtro-inicial";
 import { formatBRL } from "@/lib/format";
 import { purchaseAmount, type PurchaseFormValues } from "@/lib/purchase-form";
 
@@ -15,6 +17,13 @@ export function PurchaseForm({ save }: { save: (values: PurchaseFormValues) => P
   const [form] = Form.useForm<PurchaseFormValues>();
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<(CreateResult & { code: string }) | null>(null);
+  const router = useRouter();
+
+  // A listagem abre já filtrada pelo código, sem parâmetro na URL: o filtro vai pelo sessionStorage.
+  function verNaListagem(code: string) {
+    guardarFiltroInicial({ reference_code: code });
+    router.push("/purchases");
+  }
 
   const products = Form.useWatch("products", form);
   const discount = Form.useWatch("discount", form);
@@ -55,7 +64,9 @@ export function PurchaseForm({ save }: { save: (values: PurchaseFormValues) => P
           }
           action={
             "status" in result && (
-              <Link href={`/purchases?reference_code=${encodeURIComponent(result.code)}`}>Ver na listagem</Link>
+              <Button type="link" onClick={() => verNaListagem(result.code)}>
+                Ver na listagem
+              </Button>
             )
           }
         />
@@ -134,7 +145,13 @@ export function PurchaseForm({ save }: { save: (values: PurchaseFormValues) => P
             <Link href="/purchases">
               <Button>Voltar</Button>
             </Link>
-            <Button type="primary" htmlType="submit" loading={pending} disabled={amount < 0}>
+            <Button
+              type="primary"
+              htmlType="submit"
+              className="botao-linha-inteira"
+              loading={pending}
+              disabled={amount < 0}
+            >
               Registrar compra
             </Button>
           </div>

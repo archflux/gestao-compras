@@ -1,12 +1,17 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
-import { Button, Input } from "antd";
-import { toUrlQuery, type FilterKey, type PurchaseFilters as Filters } from "@/lib/filters";
+import { Button, Drawer, Input } from "antd";
+import { useCelular } from "@/lib/use-media";
+import {
+  contarFiltrosAdicionais,
+  FILTROS_PRINCIPAIS,
+  type FilterKey,
+  type PurchaseFilters as Filters,
+} from "@/lib/filters";
 
-// Os valores ficam na URL: aplicar leva a /purchases com os parâmetros e a página 1.
-// O pai usa `key` com os filtros atuais, então um filtro trocado pela URL (voltar, limpar) reabre o formulário com ele.
+// Valores digitados (`valores`) e filtros aplicados (`aplicados`) ficam no pai: fechar a gaveta não perde nada.
+// No celular, só os principais aparecem na tela; os demais abrem numa gaveta à direita.
 
 const FIELDS: {
   key: FilterKey;
@@ -25,52 +30,99 @@ const FIELDS: {
   { key: "amount_max", label: "Valor máximo", type: "text", placeholder: "0,00", inputMode: "decimal" },
 ];
 
-export function PurchaseFilters({ initial }: { initial: Filters }) {
-  const router = useRouter();
-  const [values, setValues] = useState<Filters>(initial);
+const PRINCIPAIS = FIELDS.filter((field) => FILTROS_PRINCIPAIS.includes(field.key));
+const ADICIONAIS = FIELDS.filter((field) => !FILTROS_PRINCIPAIS.includes(field.key));
 
-  function update(key: FilterKey, value: string) {
-    setValues((current) => ({ ...current, [key]: value }));
+export function PurchaseFilters({
+  valores,
+  aplicados,
+  onChange,
+  onAplicar,
+  onLimpar,
+}: {
+  valores: Filters;
+  aplicados: Filters;
+  onChange: (key: FilterKey, value: string) => void;
+  onAplicar: () => void;
+  onLimpar: () => void;
+}) {
+  const celular = useCelular();
+  const [gavetaAberta, setGavetaAberta] = useState(false);
+  const adicionais = contarFiltrosAdicionais(aplicados);
+
+  function renderCampo(field: (typeof FIELDS)[number]) {
+    const id = `filtro-${field.key}`;
+    return (
+      <div className="campo" key={field.key}>
+        <label htmlFor={id} className="campo-rotulo">
+          {field.label}
+        </label>
+        <Input
+          id={id}
+          type={field.type}
+          inputMode={field.inputMode}
+          placeholder={field.placeholder}
+          value={valores[field.key] ?? ""}
+          onChange={(event) => onChange(field.key, event.target.value)}
+        />
+      </div>
+    );
   }
 
-  function apply(event: FormEvent<HTMLFormElement>) {
+  function enviar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    router.push(`/purchases${toUrlQuery(values)}`);
+    onAplicar();
   }
 
-  function clear() {
-    setValues({});
-    router.push("/purchases");
+  function aplicarNaGaveta(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setGavetaAberta(false);
+    onAplicar();
+  }
+
+  function limparNaGaveta() {
+    setGavetaAberta(false);
+    onLimpar();
   }
 
   return (
-    <form onSubmit={apply} aria-label="Filtrar compras">
-      <div className="grade-campos">
-        {FIELDS.map((field) => {
-          const id = `filtro-${field.key}`;
-          return (
-            <div className="campo" key={field.key}>
-              <label htmlFor={id} className="campo-rotulo">
-                {field.label}
-              </label>
-              <Input
-                id={id}
-                type={field.type}
-                inputMode={field.inputMode}
-                placeholder={field.placeholder}
-                value={values[field.key] ?? ""}
-                onChange={(event) => update(field.key, event.target.value)}
-              />
+    <>
+      <form onSubmit={enviar} aria-label="Filtrar compras">
+        <div className="grade-campos">{(celular ? PRINCIPAIS : FIELDS).map(renderCampo)}</div>
+        <div className="acoes-grupo acoes-grupo-esquerda mt-4">
+          <Button type="primary" htmlType="submit" className="botao-linha-inteira">
+            Filtrar
+          </Button>
+          {celular && (
+            <Button onClick={() => setGavetaAberta(true)}>
+              {adicionais > 0 ? `Mais filtros (${adicionais})` : "Mais filtros"}
+            </Button>
+          )}
+          <Button onClick={onLimpar}>Limpar filtros</Button>
+        </div>
+      </form>
+
+      {celular && (
+        <Drawer
+          title="Mais filtros"
+          placement="right"
+          width={320}
+          open={gavetaAberta}
+          onClose={() => setGavetaAberta(false)}
+        >
+          <form onSubmit={aplicarNaGaveta} aria-label="Mais filtros de compras">
+            <div className="campos-coluna">{ADICIONAIS.map(renderCampo)}</div>
+            <div className="acoes-grupo mt-4">
+              <Button type="primary" htmlType="submit" className="botao-linha-inteira">
+                Filtrar
+              </Button>
+              <Button className="botao-linha-inteira" onClick={limparNaGaveta}>
+                Limpar
+              </Button>
             </div>
-          );
-        })}
-      </div>
-      <div className="acoes-grupo acoes-grupo-esquerda mt-4">
-        <Button type="primary" htmlType="submit">
-          Filtrar
-        </Button>
-        <Button onClick={clear}>Limpar filtros</Button>
-      </div>
-    </form>
+          </form>
+        </Drawer>
+      )}
+    </>
   );
 }

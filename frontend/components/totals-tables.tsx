@@ -2,7 +2,7 @@
 
 import { ResponsiveList, type ListColumn, type PageInfo } from "@/components/responsive-list";
 
-/* Totais do Dashboard: valores formatados no servidor e paginação feita pela API. */
+/* Totais do Dashboard: valores formatados no componente pai e paginação feita pela API. */
 
 export type CustomerTotalRow = {
   key: string;
@@ -40,28 +40,46 @@ const PRODUCT_COLUMNS: ListColumn<ProductTotalRow>[] = [
   { key: "average", title: "Média por compra", align: "right", render: (row) => row.average },
 ];
 
-export function CustomerTotalsTable({ rows, pagination }: { rows: CustomerTotalRow[]; pagination: PageInfo }) {
+export function CustomerTotalsTable({
+  rows,
+  carregando,
+  pagination,
+}: {
+  rows: CustomerTotalRow[] | null;
+  carregando: boolean;
+  pagination?: PageInfo;
+}) {
   return (
     <ResponsiveList
       rows={rows}
+      carregando={carregando}
       pagination={pagination}
       rowKey={(row) => row.key}
       columns={CUSTOMER_COLUMNS}
       emptyMessage="Nenhuma compra no período."
-      itemName="clientes"
+      contagem={{ singular: "cliente encontrado", plural: "clientes encontrados" }}
     />
   );
 }
 
-export function ProductTotalsTable({ rows, pagination }: { rows: ProductTotalRow[]; pagination: PageInfo }) {
+export function ProductTotalsTable({
+  rows,
+  carregando,
+  pagination,
+}: {
+  rows: ProductTotalRow[] | null;
+  carregando: boolean;
+  pagination?: PageInfo;
+}) {
   return (
     <ResponsiveList
       rows={rows}
+      carregando={carregando}
       pagination={pagination}
       rowKey={(row) => row.key}
       columns={PRODUCT_COLUMNS}
       emptyMessage="Nenhuma compra no período."
-      itemName="produtos"
+      contagem={{ singular: "produto encontrado", plural: "produtos encontrados" }}
     />
   );
 }
