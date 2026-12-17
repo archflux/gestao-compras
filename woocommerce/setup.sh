@@ -80,6 +80,10 @@ ensure_page loja "Loja" '' woocommerce_shop_page_id
 # A página de loja já lista os produtos sozinha; com conteúdo, eles apareceriam duas vezes.
 wp_cli post update "$(wp_cli option get woocommerce_shop_page_id)" --post_content=''
 
+# A loja é a página inicial: sem isso, "/" mostraria a lista de publicações, que está vazia.
+wp_cli option update show_on_front page
+wp_cli option update page_on_front "$(wp_cli option get woocommerce_shop_page_id)"
+
 # Páginas de exemplo em inglês criadas pela instalação: sairiam duplicadas no menu.
 # Barra lateral e publicação de exemplo: conteúdo de blog, sem uso na loja.
 wp_cli widget reset sidebar-1
