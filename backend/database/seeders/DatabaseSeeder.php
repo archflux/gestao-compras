@@ -10,10 +10,18 @@ use Illuminate\Database\Seeder;
 final class DatabaseSeeder extends Seeder
 {
     /**
-     * Cria o usuário administrador a partir das variáveis ADMIN_EMAIL e ADMIN_PASSWORD.
-     * Executável várias vezes sem duplicar o usuário.
+     * Cria o usuário administrador e, em desenvolvimento, as compras de demonstração.
+     * Executável várias vezes sem duplicar dados.
      */
     public function run(): void
+    {
+        $this->criarAdministrador();
+
+        $this->call(DemoPurchasesSeeder::class);
+    }
+
+    /** Usa as variáveis ADMIN_EMAIL e ADMIN_PASSWORD. */
+    private function criarAdministrador(): void
     {
         $email = config('services.admin.email');
         $password = config('services.admin.password');

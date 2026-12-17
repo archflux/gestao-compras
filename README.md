@@ -24,6 +24,8 @@ docker compose up -d --build
 
 A primeira execução baixa imagens e instala dependências; aguarde o serviço `api` ficar `healthy` (`docker compose ps`).
 
+Na subida, se o banco não tiver compras e `APP_ENV=local`, o seeder cria 30 compras fictícias de demonstração (`DEMO-0001` a `DEMO-0030`). Para desligar, defina `SEED_DEMO_DATA=false` em `backend/.env`.
+
 | Serviço | Endereço |
 |---|---|
 | Painel | http://localhost:3005 |

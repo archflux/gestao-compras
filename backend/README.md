@@ -37,6 +37,7 @@ Modelo em [.env.example](.env.example). No Docker, o arquivo `.env` é criado na
 | `APP_TIMEZONE` | Fuso usado nos filtros por data |
 | `SANCTUM_EXPIRATION` | Validade do token de login, em minutos |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Usuário criado pelo seeder |
+| `SEED_DEMO_DATA` | `true` (padrão) cria compras fictícias no seeder, só em `APP_ENV=local` e com banco sem compras |
 | `WOOCOMMERCE_WEBHOOK_SECRET` | Segredo da assinatura do webhook |
 
 ## Imagem de produção
