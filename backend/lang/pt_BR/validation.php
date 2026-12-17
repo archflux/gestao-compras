@@ -20,6 +20,7 @@ return [
         'numeric' => 'O campo :attribute não pode ser maior que :max.',
     ],
     'cpf' => 'O campo :attribute deve ser um CPF válido.',
+    'date_order' => 'A data final deve ser igual ou posterior à data inicial.',
 
     'attributes' => [
         'email' => 'e-mail',

@@ -457,6 +457,16 @@ body {
   color: var(--cor-texto-suave);
 }
 
+/* Com aviso de erro num campo, os demais alinham pelo topo para não descerem junto. */
+.grade-campos:has(.campo-erro) {
+  align-items: start;
+}
+
+.campo-erro {
+  font-size: 0.8125rem;
+  color: var(--cor-erro);
+}
+
 .campo-marcado {
   display: flex;
   align-items: center;

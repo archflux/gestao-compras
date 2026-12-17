@@ -4,8 +4,10 @@ import {
   ignoredFiltersMessage,
   invalidFilterKeys,
   isIsoDate,
+  MENSAGEM_PERIODO_INVERTIDO,
   paginaValida,
   parseDecimal,
+  periodoInvertido,
   temFiltro,
   toApiQuery,
 } from "../filters";
@@ -63,6 +65,41 @@ describe("isIsoDate", () => {
     expect(isIsoDate("2026-02-30")).toBe(false);
     expect(isIsoDate("2026-13-01")).toBe(false);
     expect(isIsoDate("01/12/2026")).toBe(false);
+  });
+});
+
+describe("periodoInvertido", () => {
+  it("é verdadeiro quando a data inicial é posterior à final", () => {
+    expect(periodoInvertido({ date_from: "2026-12-20", date_to: "2026-12-10" })).toBe(true);
+    expect(periodoInvertido({ date_from: "2026-03-01", date_to: "2026-02-28" })).toBe(true);
+  });
+
+  it("aceita datas iguais e início anterior ao fim", () => {
+    expect(periodoInvertido({ date_from: "2026-12-10", date_to: "2026-12-10" })).toBe(false);
+    expect(periodoInvertido({ date_from: "2026-12-01", date_to: "2026-12-10" })).toBe(false);
+  });
+
+  it("só com data inicial ou só com data final não é invertido", () => {
+    expect(periodoInvertido({ date_from: "2026-12-20" })).toBe(false);
+    expect(periodoInvertido({ date_from: "2026-12-20", date_to: "" })).toBe(false);
+    expect(periodoInvertido({ date_to: "2026-12-10" })).toBe(false);
+    expect(periodoInvertido({ date_from: "", date_to: "2026-12-10" })).toBe(false);
+    expect(periodoInvertido({})).toBe(false);
+  });
+
+  it("data incompleta ou inexistente não conta como invertida", () => {
+    expect(periodoInvertido({ date_from: "2026-12-20", date_to: "2026-1-5" })).toBe(false);
+    expect(periodoInvertido({ date_from: "2026-02-30", date_to: "2026-01-01" })).toBe(false);
+    expect(periodoInvertido({ date_from: "2026-12-20", date_to: "10/12/2026" })).toBe(false);
+  });
+
+  it("compara corretamente na virada de ano", () => {
+    expect(periodoInvertido({ date_from: "2026-12-31", date_to: "2027-01-01" })).toBe(false);
+    expect(periodoInvertido({ date_from: "2027-01-01", date_to: "2026-12-31" })).toBe(true);
+  });
+
+  it("tem mensagem fixa para o aviso da tela", () => {
+    expect(MENSAGEM_PERIODO_INVERTIDO).toBe("A data final deve ser igual ou posterior à data inicial.");
   });
 });
 

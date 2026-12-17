@@ -233,6 +233,51 @@ final class PurchaseTest extends TestCase
             ->assertJsonValidationErrors(['per_page']);
     }
 
+    public function test_periodo_com_data_final_anterior_a_inicial_retorna_422(): void
+    {
+        $response = $this->withToken($this->tokenWith(['purchases:read']))
+            ->getJson('/api/v1/purchases?date_from=2026-12-10&date_to=2026-12-01')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['date_to']);
+
+        $this->assertSame(
+            'A data final deve ser igual ou posterior à data inicial.',
+            $response->json('errors')['date_to'][0],
+        );
+    }
+
+    public function test_periodo_com_mesmo_dia_apenas_uma_data_e_datas_futuras_sao_validos(): void
+    {
+        $this->seedPurchases();
+
+        // Mesmo dia: entra somente XYZ-2 (10/12 às 23:30).
+        $this->listWith(['date_from' => '2026-12-10', 'date_to' => '2026-12-10'])
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.reference_code', 'XYZ-2');
+
+        $this->listWith(['date_from' => '2026-12-10'])->assertJsonCount(2, 'data');
+        $this->listWith(['date_to' => '2026-12-10'])->assertJsonCount(2, 'data');
+
+        $this->listWith(['date_from' => '2027-01-01', 'date_to' => '2027-12-31'])->assertJsonCount(0, 'data');
+    }
+
+    public function test_data_com_formato_invalido_mantem_apenas_o_erro_de_formato(): void
+    {
+        $token = $this->tokenWith(['purchases:read']);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/purchases?date_from=10/12/2026&date_to=2026-12-01')
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors(['date_from'])
+            ->assertJsonMissingValidationErrors(['date_to']);
+
+        $this->withToken($token)
+            ->getJson('/api/v1/purchases?date_from=2026-12-10&date_to=01/12/2026')
+            ->assertUnprocessable()
+            ->assertJsonCount(1, 'errors.date_to')
+            ->assertJsonValidationErrors(['date_to']);
+    }
+
     /** @param array<string, mixed> $query */
     private function listWith(array $query): TestResponse
     {

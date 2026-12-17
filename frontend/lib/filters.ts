@@ -59,6 +59,19 @@ export function paginaValida(pagina: number): number {
   return Number.isSafeInteger(pagina) && pagina >= 1 ? pagina : 1;
 }
 
+export const MENSAGEM_PERIODO_INVERTIDO = "A data final deve ser igual ou posterior à data inicial.";
+
+/**
+ * Data inicial posterior à final. Só vale com as duas datas válidas: vazia, incompleta ou inexistente
+ * não conta aqui (segue o tratamento de invalidFilterKeys). Datas YYYY-MM-DD comparam como texto.
+ */
+export function periodoInvertido(periodo: PeriodFilters): boolean {
+  const inicio = periodo.date_from?.trim() ?? "";
+  const fim = periodo.date_to?.trim() ?? "";
+  if (!isIsoDate(inicio) || !isIsoDate(fim)) return false;
+  return inicio > fim;
+}
+
 /** Há algum filtro com texto preenchido? */
 export function temFiltro(filters: PurchaseFilters): boolean {
   return PURCHASE_FILTER_KEYS.some((key) => filters[key]?.trim());

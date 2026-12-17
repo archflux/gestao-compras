@@ -8,6 +8,7 @@ import { Notice, Panel } from "@/components/ui";
 import type { Paginated, Purchase } from "@/lib/api/types";
 import {
   ignoredFiltersMessage,
+  periodoInvertido,
   temFiltro,
   toApiQuery,
   type FilterKey,
@@ -61,14 +62,21 @@ export function ListaCompras() {
 
   // Busca automática: 400 ms após a última alteração, só se os filtros efetivos mudaram.
   // Filtrar e Limpar trocam `aplicados` e o cleanup cancela o timer pendente; desmontar também.
+  // Período invertido não agenda busca: a lista segue com o último resultado até o período ser corrigido.
   useEffect(() => {
     if (toApiQuery(rascunho) === toApiQuery(aplicados)) return;
+    if (periodoInvertido(rascunho)) return;
     const timer = setTimeout(() => buscar(rascunho, 1), BUSCA_ADIADA_MS);
     return () => clearTimeout(timer);
   }, [rascunho, aplicados, buscar]);
 
   function alterar(chave: FilterKey, valor: string) {
     setRascunho((atual) => ({ ...atual, [chave]: valor }));
+  }
+
+  function filtrar() {
+    if (periodoInvertido(rascunho)) return;
+    buscar(rascunho, 1);
   }
 
   function limpar() {
@@ -104,7 +112,7 @@ export function ListaCompras() {
               valores={rascunho}
               aplicados={aplicados}
               onChange={alterar}
-              onAplicar={() => buscar(rascunho, 1)}
+              onAplicar={filtrar}
               onLimpar={limpar}
             />
           }

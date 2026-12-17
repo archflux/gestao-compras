@@ -10,6 +10,7 @@ use App\Domain\Purchase\Data\PurchaseCriteria;
 use App\Domain\Shared\ValueObjects\Money;
 use DateTimeImmutable;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Validator;
 
 /** Filtros e paginação compartilhados por GET /purchases e pelos endpoints do dashboard. */
 final class PurchaseFilterRequest extends FormRequest
@@ -34,6 +35,23 @@ final class PurchaseFilterRequest extends FormRequest
             'page' => ['nullable', 'integer', 'min:1'],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
         ];
+    }
+
+    public function withValidator(Validator $validator): void
+    {
+        $validator->after(function (Validator $validator): void {
+            // Só compara o intervalo quando as duas datas já passaram na validação de formato.
+            if ($validator->errors()->hasAny(['date_from', 'date_to'])) {
+                return;
+            }
+
+            $dateFrom = $this->day('date_from');
+            $dateTo = $this->day('date_to');
+
+            if ($dateFrom !== null && $dateTo !== null && $dateTo < $dateFrom) {
+                $validator->errors()->add('date_to', __('validation.date_order'));
+            }
+        });
     }
 
     public function criteria(): PurchaseCriteria

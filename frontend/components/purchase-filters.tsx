@@ -6,12 +6,15 @@ import { useCelular } from "@/lib/use-media";
 import {
   contarFiltrosAdicionais,
   FILTROS_PRINCIPAIS,
+  MENSAGEM_PERIODO_INVERTIDO,
+  periodoInvertido,
   type FilterKey,
   type PurchaseFilters as Filters,
 } from "@/lib/filters";
 
 // Valores digitados (`valores`) e filtros aplicados (`aplicados`) ficam no pai: fechar a gaveta não perde nada.
 // No celular, só os principais aparecem na tela; os demais abrem numa gaveta à direita.
+// Período invertido (data inicial depois da final): o aviso aparece junto à data final e Filtrar fica desabilitado.
 
 const FIELDS: {
   key: FilterKey;
@@ -49,9 +52,11 @@ export function PurchaseFilters({
   const celular = useCelular();
   const [gavetaAberta, setGavetaAberta] = useState(false);
   const adicionais = contarFiltrosAdicionais(aplicados);
+  const invertido = periodoInvertido(valores);
 
   function renderCampo(field: (typeof FIELDS)[number]) {
     const id = `filtro-${field.key}`;
+    const erroPeriodo = field.key === "date_to" && invertido;
     return (
       <div className="campo" key={field.key}>
         <label htmlFor={id} className="campo-rotulo">
@@ -62,20 +67,32 @@ export function PurchaseFilters({
           type={field.type}
           inputMode={field.inputMode}
           placeholder={field.placeholder}
+          min={field.key === "date_to" ? valores.date_from || undefined : undefined}
+          max={field.key === "date_from" ? valores.date_to || undefined : undefined}
+          status={erroPeriodo ? "error" : undefined}
+          aria-invalid={erroPeriodo || undefined}
+          aria-describedby={erroPeriodo ? `${id}-erro` : undefined}
           value={valores[field.key] ?? ""}
           onChange={(event) => onChange(field.key, event.target.value)}
         />
+        {erroPeriodo && (
+          <div id={`${id}-erro`} className="campo-erro" role="alert">
+            {MENSAGEM_PERIODO_INVERTIDO}
+          </div>
+        )}
       </div>
     );
   }
 
   function enviar(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (invertido) return;
     onAplicar();
   }
 
   function aplicarNaGaveta(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (invertido) return;
     setGavetaAberta(false);
     onAplicar();
   }
@@ -90,7 +107,7 @@ export function PurchaseFilters({
       <form onSubmit={enviar} aria-label="Filtrar compras">
         <div className="grade-campos">{(celular ? PRINCIPAIS : FIELDS).map(renderCampo)}</div>
         <div className="acoes-grupo acoes-grupo-esquerda mt-4">
-          <Button type="primary" htmlType="submit" className="botao-linha-inteira">
+          <Button type="primary" htmlType="submit" className="botao-linha-inteira" disabled={invertido}>
             Filtrar
           </Button>
           {celular && (
@@ -113,7 +130,7 @@ export function PurchaseFilters({
           <form onSubmit={aplicarNaGaveta} aria-label="Mais filtros de compras">
             <div className="campos-coluna">{ADICIONAIS.map(renderCampo)}</div>
             <div className="acoes-grupo mt-4">
-              <Button type="primary" htmlType="submit" className="botao-linha-inteira">
+              <Button type="primary" htmlType="submit" className="botao-linha-inteira" disabled={invertido}>
                 Filtrar
               </Button>
               <Button className="botao-linha-inteira" onClick={limparNaGaveta}>

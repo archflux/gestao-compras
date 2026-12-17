@@ -132,6 +132,46 @@ final class DashboardTest extends TestCase
             ->assertJsonPath('meta.last_page', 2);
     }
 
+    public function test_periodo_com_data_final_anterior_a_inicial_retorna_422_em_todos_os_endpoints(): void
+    {
+        $token = $this->tokenWith(['purchases:read']);
+
+        foreach (['summary', 'customers', 'products'] as $endpoint) {
+            $response = $this->withToken($token)
+                ->getJson("/api/v1/dashboard/{$endpoint}?date_from=2026-12-15&date_to=2026-12-01")
+                ->assertUnprocessable()
+                ->assertJsonValidationErrors(['date_to']);
+
+            $this->assertSame(
+                'A data final deve ser igual ou posterior à data inicial.',
+                $response->json('errors')['date_to'][0],
+                "Endpoint {$endpoint} devia recusar período invertido.",
+            );
+        }
+    }
+
+    public function test_periodo_com_mesmo_dia_apenas_uma_data_e_datas_futuras_sao_validos(): void
+    {
+        $this->seedPurchases();
+
+        // Mesmo dia: entra somente XYZ-2 (João, 10/12 às 23:30).
+        $this->summaryWith(['date_from' => '2026-12-10', 'date_to' => '2026-12-10'])
+            ->assertJsonPath('data.purchase_count', 1)
+            ->assertJsonPath('data.total_amount', 900);
+
+        $this->summaryWith(['date_from' => '2026-12-10'])->assertJsonPath('data.purchase_count', 2);
+        $this->summaryWith(['date_to' => '2026-12-10'])->assertJsonPath('data.purchase_count', 2);
+        $this->summaryWith(['date_from' => '2027-01-01', 'date_to' => '2027-12-31'])
+            ->assertJsonPath('data.purchase_count', 0);
+
+        $this->listWith('/api/v1/dashboard/customers?date_from=2026-12-10&date_to=2026-12-10')
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.customer.name', 'João');
+
+        $this->listWith('/api/v1/dashboard/products?date_to=2026-12-10')
+            ->assertJsonCount(2, 'data');
+    }
+
     public function test_dashboard_exige_ability_de_leitura(): void
     {
         $this->withToken($this->tokenWith(['purchases:write']))
