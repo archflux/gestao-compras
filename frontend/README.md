@@ -40,7 +40,7 @@ npm run build
 ## Testes E2E
 
 Com o painel no ar em http://localhost:3005, rode `npm run test:e2e`. Usa o Microsoft Edge instalado (Chrome quando `CI` estiver definida), sem `playwright install`.
-Login padrão: `admin@example.com` / `admin-local-123`. Sobrescreva com `E2E_EMAIL`, `E2E_PASSWORD` e `E2E_BASE_URL`.
+Login padrão: `admin@gestaodecompras.com.br` / `admin123`. Sobrescreva com `E2E_EMAIL`, `E2E_PASSWORD` e `E2E_BASE_URL`.
 A API limita o login a 5 tentativas por minuto, e cada rodada faz duas: espere um minuto antes de rodar de novo.
 Relatório em `playwright-report/`; capturas e traces das falhas em `test-results/`.
 

@@ -31,8 +31,8 @@ services:
     environment:
       DB_HOST: db
       DB_PASSWORD: ${DB_PASSWORD:-purchases_local}
-      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@example.com}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-local-123}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@gestaodecompras.com.br}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       WOOCOMMERCE_WEBHOOK_SECRET: ${WOOCOMMERCE_WEBHOOK_SECRET:-local-webhook-secret}
     volumes:
       - ./backend:/var/www/html

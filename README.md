@@ -30,7 +30,7 @@ A primeira execução baixa imagens e instala dependências; aguarde o serviço 
 | API | http://localhost:8088/api/v1 |
 | PostgreSQL | localhost:5440 |
 
-Acesso ao painel (apenas para desenvolvimento local): `admin@example.com` / `admin-local-123`.
+Acesso ao painel (apenas para desenvolvimento local): `admin@gestaodecompras.com.br` / `admin123`.
 
 Portas, senhas e o segredo do webhook podem ser alterados: copie `.env.example` para `.env` na raiz.
 
