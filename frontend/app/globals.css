@@ -335,10 +335,32 @@ body {
   }
 }
 
+/* Abaixo de 1280px: cartões em linha com crescimento, então toda linha (inclusive a última) ocupa a largura.
+   A partir de 1280px: grade de 12 colunas, 4 cartões de 3 colunas na primeira linha e 3 de 4 colunas na segunda. */
 .grade-metricas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 16px;
+}
+
+.grade-metricas > .cartao-metrica {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+@media (min-width: 1280px) {
+  .grade-metricas {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+
+  .grade-metricas > .cartao-metrica {
+    grid-column: span 4;
+  }
+
+  .grade-metricas > .cartao-metrica:nth-child(-n + 4) {
+    grid-column: span 3;
+  }
 }
 
 .cartao-metrica .ant-statistic-title {
