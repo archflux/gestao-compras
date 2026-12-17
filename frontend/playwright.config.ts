@@ -25,7 +25,7 @@ export default defineConfig({
     { name: "sem-sessao", testMatch: /autenticacao\.spec\.ts/, use: { storageState: SEM_SESSAO } },
     {
       name: "painel",
-      testMatch: /(dashboard|nova-compra|listagem-compras)\.spec\.ts/,
+      testMatch: /(dashboard|nova-compra|listagem-compras|mobile)\.spec\.ts/,
       dependencies: ["setup"],
       use: { storageState: SESSAO },
     },

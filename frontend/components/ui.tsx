@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { Alert, Button, Card, Input, Statistic, Typography } from "antd";
+import { useCelular } from "@/lib/use-media";
 
 export function Page({
   title,
@@ -39,13 +40,52 @@ export function Panel({ title, children }: { title?: ReactNode; children: ReactN
 }
 
 export function Metrics({ items }: { items: { title: string; value: string; icon?: ReactNode }[] }) {
+  const celular = useCelular();
+  const trilha = useRef<HTMLDivElement>(null);
+  const [atual, setAtual] = useState(0);
+
+  const cartao = (item: (typeof items)[number]) => (
+    <Card key={item.title} className="cartao cartao-metrica">
+      <Statistic title={item.title} value={item.value} prefix={item.icon} />
+    </Card>
+  );
+
+  if (!celular) return <div className="grade-metricas">{items.map(cartao)}</div>;
+
+  // Celular: carrossel com arraste (scroll-snap), duas métricas por página, uma sobre a outra.
+  const paginas = Array.from({ length: Math.ceil(items.length / 2) }, (_, indice) =>
+    items.slice(indice * 2, indice * 2 + 2),
+  );
+
+  // A posição sai de quanto a trilha já rolou (0 = início, último = fim).
+  function aoRolar() {
+    const elemento = trilha.current;
+    if (!elemento) return;
+    const maximo = elemento.scrollWidth - elemento.clientWidth;
+    setAtual(maximo > 0 ? Math.round((elemento.scrollLeft / maximo) * (paginas.length - 1)) : 0);
+  }
+
   return (
-    <div className="grade-metricas">
-      {items.map((item) => (
-        <Card key={item.title} className="cartao cartao-metrica">
-          <Statistic title={item.title} value={item.value} prefix={item.icon} />
-        </Card>
-      ))}
+    <div className="carrossel-metricas">
+      <div ref={trilha} className="carrossel" role="region" aria-label="Indicadores" onScroll={aoRolar}>
+        {paginas.map((grupo, indice) => (
+          <div key={indice} className="carrossel-pagina">
+            {grupo.map(cartao)}
+          </div>
+        ))}
+      </div>
+      {paginas.length > 1 && (
+        <div className="carrossel-posicao">
+          <div className="carrossel-indicadores" aria-hidden="true">
+            {paginas.map((_, indice) => (
+              <span key={indice} className={indice === atual ? "carrossel-ponto carrossel-ponto-ativo" : "carrossel-ponto"} />
+            ))}
+          </div>
+          <span className="sr-only">
+            Página {atual + 1} de {paginas.length}
+          </span>
+        </div>
+      )}
     </div>
   );
 }
