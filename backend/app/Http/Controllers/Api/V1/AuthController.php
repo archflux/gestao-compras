@@ -9,8 +9,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Resources\AuthTokenResource;
 use App\Http\Resources\UserResource;
+use App\Http\Support\EmailMask;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 final class AuthController extends Controller
@@ -21,11 +23,16 @@ final class AuthController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
-        $result = $this->auth->login($request->string('email')->toString(), $request->string('password')->toString());
+        $email = $request->string('email')->toString();
+        $result = $this->auth->login($email, $request->string('password')->toString());
 
         if ($result === null) {
+            Log::warning('Falha de login.', ['ip' => $request->ip(), 'email' => EmailMask::apply($email)]);
+
             return response()->json(['message' => 'E-mail ou senha inválidos.'], 422);
         }
+
+        Log::info('Login realizado.', ['usuario_id' => $result['user_id'], 'ip' => $request->ip()]);
 
         return AuthTokenResource::make($result)->response();
     }
@@ -37,7 +44,11 @@ final class AuthController extends Controller
 
     public function logout(Request $request): Response
     {
+        $usuarioId = $request->user()?->getAuthIdentifier();
+
         $this->auth->logout($request->user());
+
+        Log::info('Logout realizado.', ['usuario_id' => $usuarioId]);
 
         return response()->noContent();
     }

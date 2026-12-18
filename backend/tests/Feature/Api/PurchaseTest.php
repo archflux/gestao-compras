@@ -7,6 +7,7 @@ namespace Tests\Feature\Api;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -104,6 +105,22 @@ final class PurchaseTest extends TestCase
             ]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['products.0.quantity']);
+    }
+
+    public function test_compra_registrada_pela_api_gera_info_com_codigo_e_resultado(): void
+    {
+        Log::spy();
+        $token = $this->tokenWith(['purchases:write']);
+
+        $this->withToken($token)->postJson('/api/v1/purchases', $this->payload())->assertCreated();
+        $this->withToken($token)->postJson('/api/v1/purchases', $this->payload())->assertOk();
+
+        Log::shouldHaveReceived('info')
+            ->with('Compra registrada pela API.', ['codigo' => 'ABC-1', 'resultado' => 'criada'])
+            ->once();
+        Log::shouldHaveReceived('info')
+            ->with('Compra registrada pela API.', ['codigo' => 'ABC-1', 'resultado' => 'repetida'])
+            ->once();
     }
 
     public function test_token_de_login_nao_pode_registrar_compra(): void

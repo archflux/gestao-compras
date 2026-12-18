@@ -11,6 +11,7 @@ use App\Http\Requests\StorePurchaseRequest;
 use App\Http\Resources\PageResponse;
 use App\Http\Resources\PurchaseResource;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpFoundation\Response;
 
 final class PurchaseController extends Controller
@@ -22,6 +23,11 @@ final class PurchaseController extends Controller
     public function store(StorePurchaseRequest $request): JsonResponse
     {
         $result = $this->purchases->register($request->toNewPurchase());
+
+        Log::info('Compra registrada pela API.', [
+            'codigo' => $result->purchase->referenceCode,
+            'resultado' => $result->created ? 'criada' : 'repetida',
+        ]);
 
         return PurchaseResource::make($result->purchase)
             ->additional(['meta' => ['status' => $result->created ? 'created' : 'ignored']])

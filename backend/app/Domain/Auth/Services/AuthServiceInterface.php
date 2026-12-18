@@ -9,7 +9,7 @@ use Illuminate\Contracts\Auth\Authenticatable;
 interface AuthServiceInterface
 {
     /**
-     * @return array{token: string, user: array{name: string, email: string}}|null null quando as credenciais forem inválidas
+     * @return array{token: string, user: array{name: string, email: string}, user_id: int}|null null quando as credenciais forem inválidas
      */
     public function login(string $email, string $password): ?array;
 

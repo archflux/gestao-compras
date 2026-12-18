@@ -31,6 +31,7 @@ final class AuthService implements AuthServiceInterface
         return [
             'token' => $token->plainTextToken,
             'user' => ['name' => $user->name, 'email' => $user->email],
+            'user_id' => $user->id,
         ];
     }
 

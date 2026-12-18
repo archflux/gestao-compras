@@ -6,6 +6,7 @@ namespace Tests\Feature\Api;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Laravel\Sanctum\PersonalAccessToken;
 use Tests\TestCase;
 
@@ -117,6 +118,50 @@ final class AuthTest extends TestCase
         $this->withToken($token)
             ->getJson('/api/v1/auth/me')
             ->assertUnauthorized();
+    }
+
+    public function test_falha_de_login_gera_aviso_com_email_mascarado_e_sem_senha(): void
+    {
+        Log::spy();
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => self::EMAIL,
+            'password' => 'senha-errada',
+        ])->assertUnprocessable();
+
+        Log::shouldHaveReceived('warning')
+            ->with('Falha de login.', ['ip' => '127.0.0.1', 'email' => 'o***@example.com'])
+            ->once();
+    }
+
+    public function test_login_realizado_gera_info_com_usuario_e_ip(): void
+    {
+        Log::spy();
+        $usuarioId = User::query()->where('email', self::EMAIL)->value('id');
+
+        $this->postJson('/api/v1/auth/login', [
+            'email' => self::EMAIL,
+            'password' => self::PASSWORD,
+        ])->assertOk();
+
+        Log::shouldHaveReceived('info')
+            ->with('Login realizado.', ['usuario_id' => $usuarioId, 'ip' => '127.0.0.1'])
+            ->once();
+    }
+
+    public function test_logout_gera_info_com_usuario(): void
+    {
+        $token = $this->loginToken();
+        $usuarioId = User::query()->where('email', self::EMAIL)->value('id');
+        Log::spy();
+
+        $this->withToken($token)
+            ->postJson('/api/v1/auth/logout')
+            ->assertNoContent();
+
+        Log::shouldHaveReceived('info')
+            ->with('Logout realizado.', ['usuario_id' => $usuarioId])
+            ->once();
     }
 
     private function loginToken(): string

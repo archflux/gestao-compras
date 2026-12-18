@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature\Api;
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
 
@@ -125,6 +126,46 @@ final class WooCommerceWebhookTest extends TestCase
             ->assertStatus(422);
 
         $this->assertDatabaseCount('purchases', 0);
+    }
+
+    public function test_assinatura_invalida_gera_aviso_com_ip_e_sem_o_corpo(): void
+    {
+        Log::spy();
+        $body = $this->encode($this->paidOrder());
+
+        $this->postRaw($body, $this->sign($body, 'outro-segredo'))->assertStatus(401);
+
+        Log::shouldHaveReceived('warning')
+            ->with('Webhook do WooCommerce recusado: assinatura inválida.', ['ip' => '127.0.0.1'])
+            ->once();
+    }
+
+    public function test_pedido_ignorado_por_status_gera_info_com_pedido_e_status(): void
+    {
+        Log::spy();
+        $order = $this->paidOrder();
+        $order['status'] = 'pending';
+
+        $this->signedPost($order)->assertStatus(200);
+
+        Log::shouldHaveReceived('info')
+            ->with('Pedido do WooCommerce ignorado por status.', ['pedido_id' => 1001, 'status' => 'pending'])
+            ->once();
+    }
+
+    public function test_pedido_processado_gera_info_com_codigo_e_resultado(): void
+    {
+        Log::spy();
+
+        $this->signedPost($this->paidOrder())->assertStatus(201);
+        $this->signedPost($this->paidOrder())->assertStatus(200);
+
+        Log::shouldHaveReceived('info')
+            ->with('Webhook do WooCommerce processado.', ['pedido_id' => 1001, 'codigo' => 'WC-1001', 'resultado' => 'criada'])
+            ->once();
+        Log::shouldHaveReceived('info')
+            ->with('Webhook do WooCommerce processado.', ['pedido_id' => 1001, 'codigo' => 'WC-1001', 'resultado' => 'repetida'])
+            ->once();
     }
 
     private function signedPost(array $order): TestResponse

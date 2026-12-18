@@ -15,9 +15,6 @@ use Illuminate\Support\Facades\Log;
 
 final class WooCommerceWebhookController extends Controller
 {
-    /** Só pedidos nestes status viram compra; os demais são ignorados com 200. */
-    private const REGISTERED_STATUSES = ['processing', 'completed'];
-
     public function __invoke(
         Request $request,
         WooCommerceSignatureVerifier $verifier,
@@ -35,6 +32,8 @@ final class WooCommerceWebhookController extends Controller
         $signature = $request->headers->get('X-WC-Webhook-Signature');
 
         if (! $verifier->isValid($rawBody, $signature, $secret)) {
+            Log::warning('Webhook do WooCommerce recusado: assinatura inválida.', ['ip' => $request->ip()]);
+
             return response()->json(['message' => 'Assinatura do webhook inválida.'], 401);
         }
 
@@ -44,7 +43,12 @@ final class WooCommerceWebhookController extends Controller
             return response()->json(['message' => 'O corpo da requisição deve ser um JSON válido.'], 422);
         }
 
-        if (! in_array($order['status'] ?? null, self::REGISTERED_STATUSES, true)) {
+        if (! in_array($order['status'] ?? null, WooCommerceOrderMapper::REGISTERED_STATUSES, true)) {
+            Log::info('Pedido do WooCommerce ignorado por status.', [
+                'pedido_id' => $order['id'] ?? null,
+                'status' => $order['status'] ?? null,
+            ]);
+
             return response()->json(['meta' => ['status' => 'skipped']]);
         }
 
@@ -60,6 +64,12 @@ final class WooCommerceWebhookController extends Controller
         }
 
         $result = $purchases->register($newPurchase);
+
+        Log::info('Webhook do WooCommerce processado.', [
+            'pedido_id' => $order['id'] ?? null,
+            'codigo' => $result->purchase->referenceCode,
+            'resultado' => $result->created ? 'criada' : 'repetida',
+        ]);
 
         return response()->json(
             [
