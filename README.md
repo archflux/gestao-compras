@@ -18,7 +18,7 @@ Docker com Docker Compose. Não é preciso instalar PHP, Composer, Node ou banco
 docker compose up -d --build
 ```
 
-A primeira execução baixa imagens e instala dependências; aguarde o serviço `api` ficar `healthy` (`docker compose ps`).
+Sobe tudo de uma vez: painel, API, banco e a loja WooCommerce de teste. Não é preciso configurar nada. A primeira execução baixa imagens e instala dependências, e a loja leva alguns minutos a mais para ser configurada; aguarde o serviço `api` ficar `healthy` e o `wp-setup` terminar (`docker compose ps`).
 
 Na subida, se o banco não tiver compras e `APP_ENV=local`, o seeder cria 30 compras fictícias de demonstração (`DEMO-0001` a `DEMO-0030`). Para desligar, defina `SEED_DEMO_DATA=false` em `backend/.env`.
 
@@ -27,6 +27,7 @@ Na subida, se o banco não tiver compras e `APP_ENV=local`, o seeder cria 30 com
 | Painel | http://localhost:3005 |
 | API | http://localhost:8088/api/v1 |
 | PostgreSQL | localhost:5440 |
+| Loja WooCommerce | http://localhost:8089 |
 
 Acesso ao painel (apenas para desenvolvimento local): `admin@gestaodecompras.com.br` / `admin123`.
 
@@ -34,14 +35,10 @@ Portas, senhas e o segredo do webhook podem ser alterados: copie `.env.example` 
 
 ## Loja WooCommerce (integração)
 
-```bash
-docker compose --profile woocommerce up -d
-```
-
-Aguarde a configuração terminar (`docker compose --profile woocommerce logs -f wp-setup`) e crie um pedido de demonstração:
+A loja sobe junto com o restante, em http://localhost:8089. Acompanhe a configuração com `docker compose logs -f wp-setup` (aguarde "Configuração concluída") e crie um pedido de demonstração:
 
 ```bash
-docker compose --profile woocommerce run --rm --entrypoint wp wp-setup --path=/var/www/html --url=http://localhost:8089 eval-file /scripts/create-demo-order.php
+docker compose run --rm --entrypoint wp wp-setup --path=/var/www/html --url=http://localhost:8089 eval-file /scripts/create-demo-order.php
 ```
 
 O pedido aparece na tela **Compras** com o código `WC-<número>`. A loja fica em http://localhost:8089.
@@ -78,7 +75,7 @@ Diferenciais adotados: testes automatizados, Docker, documentação, camadas com
 ## Encerrar
 
 ```bash
-docker compose --profile woocommerce down
+docker compose down
 ```
 
 Acrescente `-v` para apagar também os dados.

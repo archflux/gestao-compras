@@ -37,6 +37,10 @@ return [
 
     'woocommerce' => [
         'webhook_secret' => env('WOOCOMMERCE_WEBHOOK_SECRET'),
+        'api_url' => env('WOOCOMMERCE_API_URL'),
+        'consumer_key' => env('WOOCOMMERCE_CONSUMER_KEY'),
+        'consumer_secret' => env('WOOCOMMERCE_CONSUMER_SECRET'),
+        'reconcile_window_minutes' => (int) env('WOOCOMMERCE_RECONCILE_WINDOW_MINUTES', 1440),
     ],
 
     'admin' => [

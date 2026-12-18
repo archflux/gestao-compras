@@ -19,6 +19,9 @@ use InvalidArgumentException;
  */
 final class WooCommerceOrderMapper
 {
+    /** Só pedidos nestes status viram compra; os demais são ignorados. */
+    public const REGISTERED_STATUSES = ['processing', 'completed'];
+
     /** Chaves de meta_data em que o checkout de teste grava o CPF; a primeira preenchida vence. */
     private const CPF_META_KEYS = ['_billing_cpf', 'billing_cpf'];
 

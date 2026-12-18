@@ -1,6 +1,6 @@
 #!/bin/sh
 # Prepara a loja WooCommerce de teste. Pode ser executado de novo sem efeitos colaterais.
-# Executado pelo serviço wp-setup do docker-compose.yml (perfil woocommerce).
+# Executado pelo serviço wp-setup do docker-compose.yml.
 set -eu
 
 wp_cli() {
@@ -98,6 +98,9 @@ for slug in sample-page shop cart checkout my-account refund_returns; do
         wp_cli post delete $ids --force
     fi
 done
+
+# Chave de leitura da REST API, usada pela conciliação do backend. Idempotente.
+wp_cli eval-file /scripts/create-api-key.php
 
 wp_cli eval-file /scripts/setup-store.php
 

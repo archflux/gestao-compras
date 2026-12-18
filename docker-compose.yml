@@ -34,6 +34,9 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@gestaodecompras.com.br}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
       WOOCOMMERCE_WEBHOOK_SECRET: ${WOOCOMMERCE_WEBHOOK_SECRET:-local-webhook-secret}
+      WOOCOMMERCE_API_URL: ${WOOCOMMERCE_API_URL:-http://wordpress}
+      WOOCOMMERCE_CONSUMER_KEY: ${WOOCOMMERCE_CONSUMER_KEY:-ck_local_conciliacao_0001}
+      WOOCOMMERCE_CONSUMER_SECRET: ${WOOCOMMERCE_CONSUMER_SECRET:-cs_local_conciliacao_0001}
     volumes:
       - ./backend:/var/www/html
       - api-vendor:/var/www/html/vendor
@@ -42,6 +45,34 @@ services:
       interval: 5s
       timeout: 3s
       retries: 60
+
+  # Agendador do Laravel (conciliação com a loja). Usa a mesma imagem da api, mas
+  # sobrescreve o comando: o entrypoint só roda migrações e seeders quando recebe php-fpm,
+  # então aqui não há migração duplicada nem um segundo php-fpm.
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: docker/Dockerfile
+      target: development
+    restart: unless-stopped
+    # Mesmo usuário do php-fpm: o schedule:work grava em storage/ e bootstrap/cache, que pertencem ao www-data.
+    user: www-data
+    command: ["php", "artisan", "schedule:work"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD:-purchases_local}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@gestaodecompras.com.br}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      WOOCOMMERCE_WEBHOOK_SECRET: ${WOOCOMMERCE_WEBHOOK_SECRET:-local-webhook-secret}
+      WOOCOMMERCE_API_URL: ${WOOCOMMERCE_API_URL:-http://wordpress}
+      WOOCOMMERCE_CONSUMER_KEY: ${WOOCOMMERCE_CONSUMER_KEY:-ck_local_conciliacao_0001}
+      WOOCOMMERCE_CONSUMER_SECRET: ${WOOCOMMERCE_CONSUMER_SECRET:-cs_local_conciliacao_0001}
+    volumes:
+      - ./backend:/var/www/html
+      - api-vendor:/var/www/html/vendor
 
   nginx:
     image: nginx:1.29-alpine
@@ -68,7 +99,6 @@ services:
 
   mariadb:
     image: mariadb:11.4
-    profiles: ["woocommerce"]
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: wordpress
@@ -85,7 +115,6 @@ services:
 
   wordpress:
     image: wordpress:php8.3-apache
-    profiles: ["woocommerce"]
     restart: unless-stopped
     depends_on:
       mariadb:
@@ -110,7 +139,6 @@ services:
 
   wp-setup:
     image: wordpress:cli
-    profiles: ["woocommerce"]
     restart: "no"
     # Mesmo UID do Apache: os arquivos do WordPress no volume pertencem ao www-data.
     user: "33:33"
@@ -130,6 +158,8 @@ services:
       WP_ADMIN_PASSWORD: ${WP_ADMIN_PASSWORD:-wp-admin-local-123}
       WP_ADMIN_EMAIL: ${WP_ADMIN_EMAIL:-admin@example.com}
       WOOCOMMERCE_WEBHOOK_SECRET: ${WOOCOMMERCE_WEBHOOK_SECRET:-local-webhook-secret}
+      WOOCOMMERCE_CONSUMER_KEY: ${WOOCOMMERCE_CONSUMER_KEY:-ck_local_conciliacao_0001}
+      WOOCOMMERCE_CONSUMER_SECRET: ${WOOCOMMERCE_CONSUMER_SECRET:-cs_local_conciliacao_0001}
     volumes:
       - wp-data:/var/www/html
       - ./woocommerce:/scripts:ro

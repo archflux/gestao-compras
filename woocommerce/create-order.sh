@@ -5,6 +5,6 @@ set -eu
 
 cd "$(dirname "$0")/.."
 
-docker compose --profile woocommerce run --rm --entrypoint wp wp-setup \
+docker compose run --rm --entrypoint wp wp-setup \
     --path=/var/www/html --url="http://localhost:${WOO_PORT:-8089}" \
     eval-file /scripts/create-demo-order.php

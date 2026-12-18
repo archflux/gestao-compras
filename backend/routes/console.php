@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 use Illuminate\Support\Str;
 
 Artisan::command('integration:token {name : Nome do token}', function (string $name): void {
@@ -15,3 +16,5 @@ Artisan::command('integration:token {name : Nome do token}', function (string $n
 
     $this->line($user->createToken($name, ['purchases:write'])->plainTextToken);
 })->purpose('Cria um token de integração com a permissão purchases:write');
+
+Schedule::command('woocommerce:reconcile')->everyFiveMinutes()->withoutOverlapping();
