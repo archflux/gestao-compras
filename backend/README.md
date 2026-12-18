@@ -2,6 +2,32 @@
 
 Laravel 13 sobre PHP 8.5 e PostgreSQL 18. Para subir o ambiente, veja o [README da raiz](../README.md).
 
+## Sobre
+
+É o núcleo do sistema: uma API REST que guarda as compras e responde às consultas do painel.
+
+- **Registra compras** com código de referência, valor, desconto, data, cliente (nome, e-mail e CPF), produtos e observações. Um segundo envio com o mesmo código de referência é ignorado, sem duplicar a compra.
+- **Consulta compras** com filtros por código, cliente, data e valor, com paginação.
+- **Agrega os dados** do dashboard: quantidade, totais e médias de compras, descontos e produtos, também por cliente e por produto.
+- **Autentica** quem usa a API com login e token (Sanctum), com permissões separadas de leitura e escrita.
+- **Recebe pedidos da loja** WooCommerce por webhook assinado e os registra pelo mesmo serviço usado pelo painel.
+
+Interage com o PostgreSQL, onde grava tudo; com o painel (`frontend/`), que consome a API; e com a loja de teste (`woocommerce/`), que envia os pedidos.
+
+| Método e rota | Função | Acesso |
+|---|---|---|
+| `POST /api/v1/auth/login` | Login; devolve o token | Público, 5 tentativas por minuto |
+| `GET /api/v1/auth/me` | Usuário do token atual | Token |
+| `POST /api/v1/auth/logout` | Revoga o token atual | Token |
+| `POST /api/v1/purchases` | Registra uma compra | Token com `purchases:write` |
+| `GET /api/v1/purchases` | Lista compras com filtros | Token com `purchases:read` |
+| `GET /api/v1/dashboard/summary` | Indicadores gerais | Token com `purchases:read` |
+| `GET /api/v1/dashboard/customers` | Totais por cliente | Token com `purchases:read` |
+| `GET /api/v1/dashboard/products` | Totais por produto | Token com `purchases:read` |
+| `POST /api/v1/integrations/woocommerce/orders` | Webhook de pedidos da loja | Assinatura HMAC |
+
+A listagem e o dashboard aceitam os mesmos filtros: `reference_code`, `customer_name`, `customer_email`, `customer_cpf`, `date_from`, `date_to` (formato `AAAA-MM-DD`; a final não pode ser anterior à inicial), `amount_min`, `amount_max`, `page` e `per_page`.
+
 ## Organização
 
 | Pasta | Conteúdo |
@@ -12,8 +38,6 @@ Laravel 13 sobre PHP 8.5 e PostgreSQL 18. Para subir o ambiente, veja o [README 
 | `app/Infrastructure/Integration` | Adaptador do WooCommerce |
 | `app/Http` | Controllers, validações e recursos de resposta |
 | `app/Providers/DomainServiceProvider.php` | Ligação entre interfaces e implementações |
-
-Os contratos HTTP estão em [docs/api.md](../docs/api.md).
 
 ## Comandos
 

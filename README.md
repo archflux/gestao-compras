@@ -2,15 +2,11 @@
 
 Serviço que registra compras, permite consultá-las, agrega os dados em um dashboard e recebe pedidos de uma loja WooCommerce.
 
-Visão resumida: [docs/documento-projeto.md](docs/documento-projeto.md).
-
 | Parte | Tecnologia | Documentação |
 |---|---|---|
 | API REST | Laravel 13, PHP 8.5, PostgreSQL 18, Sanctum | [backend/README.md](backend/README.md) |
 | Painel | Next.js 16, React 19, Ant Design | [frontend/README.md](frontend/README.md) |
 | E-commerce | WooCommerce com webhook assinado | [woocommerce/README.md](woocommerce/README.md) |
-
-Documentação geral: [arquitetura (C4)](docs/arquitetura.md), [decisões técnicas](docs/decisoes.md) e [API](docs/api.md).
 
 ## Pré-requisito
 
@@ -77,7 +73,7 @@ npm test
 | Integração com e-commerce | WooCommerce e `POST /api/v1/integrations/woocommerce/orders` |
 | Laravel com banco de dados | `backend/`, PostgreSQL |
 
-Diferenciais adotados: testes automatizados, Docker, documentação, camadas com domínio isolado, SOLID e padrões de projeto, GitHub Actions. Brokers, GraphQL e Command Bus ficaram de fora de propósito ([decisões](docs/decisoes.md)).
+Diferenciais adotados: testes automatizados, Docker, documentação, camadas com domínio isolado, SOLID e padrões de projeto, GitHub Actions. Brokers, GraphQL e Command Bus ficaram de fora de propósito: o escopo não os justifica.
 
 ## Encerrar
 

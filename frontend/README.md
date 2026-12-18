@@ -2,6 +2,18 @@
 
 Next.js 16, React 19, Ant Design e Tailwind. Para subir tudo com Docker, veja o [README da raiz](../README.md).
 
+## Sobre
+
+É a interface web de quem acompanha as compras. Exige login e tem três telas:
+
+- **Dashboard:** indicadores gerais (quantidade, totais e médias de compras, descontos e produtos) e os totais por cliente e por produto, com filtro de período.
+- **Compras:** listagem com busca por código, cliente, data e valor, que pesquisa enquanto se digita e destaca o termo encontrado.
+- **Nova compra:** formulário para registrar uma compra manualmente.
+
+Funciona no computador e no celular: nas telas pequenas, os indicadores viram um carrossel e os filtros extras ficam em um painel lateral.
+
+Interage apenas com a API (`backend/`): é ela quem guarda e calcula tudo, e o painel não acessa banco nem a loja. As compras feitas na loja WooCommerce (`woocommerce/`) aparecem aqui porque a API as recebe e registra.
+
 ## Desenvolvimento local
 
 Com a API no ar (`docker compose up -d` na raiz), pare o contêiner do painel para liberar a porta e rode:

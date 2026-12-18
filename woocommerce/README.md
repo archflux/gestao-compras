@@ -2,6 +2,16 @@
 
 Loja WooCommerce local que envia pedidos para a API por webhook. Os serviços só sobem com o perfil `woocommerce`.
 
+## Sobre
+
+É o e-commerce de teste que serve de origem de compras para o sistema, atendendo ao requisito de integração com uma plataforma aberta. Não faz parte do produto: existe para demonstrar e testar a integração de ponta a ponta.
+
+- Reúne a loja (WordPress, WooCommerce e tema Storefront), um banco MariaDB próprio e um serviço de configuração (`wp-setup`) que deixa tudo pronto na primeira subida.
+- Vende produtos de exemplo, com CPF obrigatório no checkout, porque a API precisa dele para identificar o cliente.
+- A cada pedido criado ou atualizado, envia um webhook assinado (HMAC) para a API. A API só registra pedidos em processamento ou concluídos, com o código `WC-<número>`, e ignora um pedido já registrado.
+
+Interage com a API (`backend/`) pela rede interna do Docker, em `http://nginx/api/v1/integrations/woocommerce/orders`. As compras registradas aparecem no painel (`frontend/`). A loja usa o MariaDB, e a API usa o PostgreSQL: os bancos são separados.
+
 ## Subir a loja
 
 Na raiz do projeto:
