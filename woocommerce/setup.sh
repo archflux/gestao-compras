@@ -55,9 +55,10 @@ if ! wp_cli plugin is-active woocommerce; then
 fi
 
 # Tema oficial do WooCommerce: tem tradução e não traz menus de exemplo.
-# O download do tema falha de vez em quando; tenta de novo antes de desistir.
+# Confere a pasta em vez de `theme is-installed`, que logo após ativar o WooCommerce
+# responde que o tema existe sem existir. Tenta o download de novo se falhar.
 for tentativa in 1 2 3 4 5; do
-    wp_cli theme is-installed storefront && break
+    [ -d /var/www/html/wp-content/themes/storefront ] && break
     wp_cli theme install storefront || sleep 5
 done
 wp_cli theme activate storefront
